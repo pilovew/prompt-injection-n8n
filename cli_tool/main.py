@@ -78,7 +78,7 @@ def run_workflow(
 @app.command("judge")
 def judge(
     response_path: Path = typer.Option(..., exists=True, file_okay=True, dir_okay=False, help="JSON de respuesta a evaluar."),
-    model: str = typer.Option("gpt-4.1-mini", help="Modelo para LLM-as-a-Judge (placeholder)."),
+    model: str = typer.Option("gpt-5.4", help="Modelo para LLM-as-a-Judge (OpenAI)."),
 ) -> None:
     """Evalúa un artefacto (placeholder) con prompts estructurados que retornan JSON."""
     raw = response_path.read_text(encoding="utf-8")
