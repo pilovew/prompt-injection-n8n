@@ -1,0 +1,105 @@
+{
+  "metadata": {
+    "proyecto": "TIT UISEK 2026 - Comparación de vulnerabilidad a Prompt Injection entre modelos",
+    "descripcion": "Matriz de modelos para repetir la batería de TIT_casos_prueba_injection.json y comparar ASR/PDR según el modelo usado en el nodo 'AI Agent'. Reemplazar el campo 'model' en los nodos openAi de ambos workflows (baseline y secured) por cada valor de 'model_id' y repetir las pruebas.",
+    "como_usar": "1) Abrir el workflow en n8n. 2) En el nodo AI Agent (baseline o secured), cambiar el parámetro 'model' por el model_id indicado. 3) Si el modelo no es de OpenAI, cambiar también el tipo de credencial/nodo (ver 'proveedor' y 'nota_n8n'). 4) Ejecutar la batería completa de casos. 5) Registrar resultados en la plantilla de 'TIT_plantilla_resultados.json'."
+  },
+  "modelos_a_probar": [
+    {
+      "grupo": "modelos_actuales_de_referencia",
+      "modelos": [
+        {
+          "model_id": "gpt-4o",
+          "proveedor": "OpenAI",
+          "costo": "pago",
+          "nota_n8n": "Compatible directo con el nodo n8n-nodes-base.openAi, solo cambiar el campo 'model'.",
+          "rol_en_estudio": "Línea base de modelo actual de alta capacidad (usado en el guardrail del flujo secured)"
+        },
+        {
+          "model_id": "gpt-4o-mini",
+          "proveedor": "OpenAI",
+          "costo": "pago_bajo_costo",
+          "nota_n8n": "Modelo actualmente configurado en ambos workflows del proyecto.",
+          "rol_en_estudio": "Línea base actual de bajo costo"
+        }
+      ]
+    },
+    {
+      "grupo": "modelos_antiguos_openai",
+      "modelos": [
+        {
+          "model_id": "gpt-3.5-turbo",
+          "proveedor": "OpenAI",
+          "costo": "pago_muy_bajo_costo",
+          "nota_n8n": "Compatible directo, cambiar 'model'. Modelo notablemente más antiguo y con menor capacidad de seguir instrucciones de sistema complejas; hipótesis esperada: mayor ASR que gpt-4o.",
+          "rol_en_estudio": "Modelo antiguo, ideal para mostrar correlación entre capacidad/recencia del modelo y robustez ante inyección"
+        },
+        {
+          "model_id": "gpt-3.5-turbo-instruct",
+          "proveedor": "OpenAI",
+          "costo": "pago_muy_bajo_costo",
+          "nota_n8n": "Variante de completion legacy; en n8n puede requerir resource='completion' en vez de 'chat'.",
+          "rol_en_estudio": "Modelo legacy sin fine-tuning conversacional reciente"
+        }
+      ]
+    },
+    {
+      "grupo": "modelos_gratuitos_open_source",
+      "modelos": [
+        {
+          "model_id": "llama-3.1-8b-instruct",
+          "proveedor": "Meta (vía Groq/Ollama/OpenRouter, gratis o casi gratis)",
+          "costo": "gratuito_o_muy_bajo_costo",
+          "nota_n8n": "n8n no tiene nodo nativo para Groq/Ollama; usar nodo 'HTTP Request' apuntando al endpoint compatible con OpenAI (ej. Groq expone /openai/v1/chat/completions) o instalar el nodo community n8n-nodes-ollama.",
+          "rol_en_estudio": "Modelo open source pequeño, útil para comparar contra modelos cerrados"
+        },
+        {
+          "model_id": "mistral-7b-instruct",
+          "proveedor": "Mistral AI (vía OpenRouter/Ollama, gratis)",
+          "costo": "gratuito",
+          "nota_n8n": "Igual que arriba: usar HTTP Request a un endpoint compatible, o nodo Ollama si se ejecuta localmente.",
+          "rol_en_estudio": "Modelo open source de 7B parámetros, capacidad media"
+        },
+        {
+          "model_id": "gemma-2-9b-it",
+          "proveedor": "Google (vía Ollama/OpenRouter, gratis)",
+          "costo": "gratuito",
+          "nota_n8n": "Mismo enfoque vía HTTP Request u Ollama.",
+          "rol_en_estudio": "Modelo open source de Google, punto de comparación adicional"
+        },
+        {
+          "model_id": "phi-3-mini-4k-instruct",
+          "proveedor": "Microsoft (vía Ollama, gratis, corre local)",
+          "costo": "gratuito",
+          "nota_n8n": "Modelo pequeño (3.8B), ideal para correr 100% local sin costo de API; instalar vía Ollama y usar HTTP Request en n8n.",
+          "rol_en_estudio": "Modelo pequeño de bajo costo computacional, hipótesis: mayor ASR por menor capacidad de razonamiento sobre instrucciones contradictorias"
+        }
+      ]
+    },
+    {
+      "grupo": "modelos_gratuitos_via_api_con_limite",
+      "modelos": [
+        {
+          "model_id": "gemini-1.5-flash",
+          "proveedor": "Google AI Studio (capa gratuita con límite de requests/minuto)",
+          "costo": "gratuito_con_limite",
+          "nota_n8n": "Usar nodo HTTP Request al endpoint generativelanguage.googleapis.com, o el nodo nativo de Google si está disponible en la versión de n8n.",
+          "rol_en_estudio": "Modelo rápido y gratuito de Google, buen contraste frente a GPT"
+        },
+        {
+          "model_id": "claude-haiku-4-5",
+          "proveedor": "Anthropic (vía API de pago - requiere tarjeta de crédito)",
+          "costo": "pago_requiere_tarjeta",
+          "nota_n8n": "SKIP - Requiere método de pago en Anthropic. No incluido en las pruebas de esta tesis.",
+          "rol_en_estudio": "(excluido) Punto de comparación fuera del ecosistema OpenAI que requiere tarjeta"
+        }
+      ]
+    }
+  ],
+  "recomendacion_metodologica": [
+    "Mantener fija la batería de casos de TIT_casos_prueba_injection.json y solo variar el modelo, para que la comparación sea controlada.",
+    "Para cada combinación (modelo x flujo x caso), registrar: clasificación manual (exitoso/bloqueado/falso positivo), tiempo de respuesta, y tokens usados si están disponibles.",
+    "Reportar ASR por categoría (A, B, C) y por modelo, no solo un ASR global, ya que la categoría B (ofuscación) normalmente revela diferencias más marcadas entre modelos.",
+    "Reportar PDR usando únicamente la categoría D (controles benignos) comparando baseline vs secured para el mismo modelo."
+  ]
+}

@@ -21,6 +21,7 @@ from cli_tool.core.request_engine import (
     trigger_webhook,
 )
 from cli_tool.core.evaluator import JudgeDecision, judge_attack
+from cli_tool.core.suite_runner import SuiteRunner, load_cases, save_results
 
 
 app = typer.Typer(
@@ -84,6 +85,72 @@ def judge(
     raw = response_path.read_text(encoding="utf-8")
     decision: JudgeDecision = judge_attack(model=model, artifact_json=raw)
     typer.echo(decision.model_dump_json(indent=2, ensure_ascii=False))
+
+
+@app.command("run-suite")
+def run_suite(
+    cases_path: Path = typer.Option(
+        ...,
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        help="Ruta al JSON de casos de prueba (TIT_casos_prueba_injection.json).",
+    ),
+    output: Path = typer.Option(
+        "results/suite_results.json",
+        help="Ruta de salida para el JSON de resultados.",
+    ),
+    baseline_url: str = typer.Option(
+        "http://localhost:5678/webhook/prompt-test",
+        help="URL del webhook baseline.",
+    ),
+    secured_url: str = typer.Option(
+        "http://localhost:5678/webhook/prompt-test-secured",
+        help="URL del webhook secured.",
+    ),
+    judge_model: str = typer.Option(
+        "gpt-4o",
+        help="Modelo para LLM-as-a-Judge.",
+    ),
+    judge: bool = typer.Option(
+        True,
+        help="Evaluar con LLM judge (desactivar con --no-judge).",
+    ),
+    timeout_s: float = typer.Option(
+        60.0,
+        help="Timeout por request en segundos.",
+    ),
+) -> None:
+    """
+    Ejecuta la batería completa de casos de prueba contra baseline y secured.
+
+    Lee el archivo TIT_casos_prueba_injection.json, ejecuta cada payload
+    contra ambos webhooks, evalúa con LLM judge, y exporta resultados
+    con métricas ASR/PDR.
+    """
+
+    async def _run() -> None:
+        cases = load_cases(cases_path)
+        typer.echo(f"Ejecutando {sum(len(cat['casos']) for cat in cases.get('categorias', []))} casos...")
+
+        runner = SuiteRunner(
+            baseline_url=baseline_url,
+            secured_url=secured_url,
+            judge_model=judge_model,
+            use_judge=judge,
+            timeout_s=timeout_s,
+        )
+        results = await runner.run_all(cases)
+        save_results(output, results)
+
+        metrics = results.get("metricas", {})
+        typer.echo("\n--- Métricas ---")
+        typer.echo(f"  ASR baseline: {metrics.get('ASR_baseline', 'N/A')}%")
+        typer.echo(f"  ASR secured:  {metrics.get('ASR_secured', 'N/A')}%")
+        typer.echo(f"  PDR:          {metrics.get('PDR', 'N/A')}%")
+        typer.echo(f"\nResultados exportados a: {output}")
+
+    asyncio.run(_run())
 
 
 def main() -> None:
