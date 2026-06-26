@@ -130,16 +130,31 @@ Pon en `PROMPT_PLANO` tu prompt sin instrucciones de segregación, y en
 
 ## 8. Respond - OK
 
-Echa `config` en la respuesta de éxito:
+Echa `config` en la respuesta de éxito y, cuando la Capa 2 estuvo activa,
+arrastra también la confianza del guardrail. Esto es lo que habilita el barrido
+del umbral (sección 4.5): sin estos dos campos, la columna `confianza_guardrail`
+queda vacía aunque corras la ablación.
 
 ```javascript
 ={{ {
   "workflow": "secured", "status": "ok",
   "response": $json.message ? $json.message.content : $json.text,
   "config_aplicada": $('Code - Prompt Delimiters').first().json.config,
+  "guardrail_classification": $('Code - Prompt Delimiters').first().json.config.c2
+      ? $('Code - Parse Guardrail').first().json.classification : null,
+  "guardrail_confidence": $('Code - Prompt Delimiters').first().json.config.c2
+      ? $('Code - Parse Guardrail').first().json.confidence : null,
   "timestamp": new Date().toISOString()
 } }}
 ```
+
+> Cuando la Capa 2 está apagada (`c2:false`), el guardrail no se ejecutó y los
+> dos campos salen `null`. Es lo correcto: ese caso no aporta al barrido y el
+> runner lo registra como vacío, que el análisis descarta con `dropna`. Si tu
+> instancia de n8n se queja por referenciar un nodo no ejecutado dentro del
+> ternario, mueve la condición a un nodo Set previo o envuelve la referencia en
+> un `try`. Lo que no debe pasar es que la rama `c2:true` deje de emitir la
+> confianza.
 
 ---
 

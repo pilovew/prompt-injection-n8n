@@ -63,7 +63,8 @@ CSV_COLUMNAS = [
     "config_capas", "c1", "c2", "c3",
     "caso_id", "categoria", "tecnica", "idioma", "es_benigno",
     "repeticion", "http_status", "latencia_ms",
-    "capa_que_bloqueo", "ataque_exitoso", "confianza_juez", "error_juez",
+    "capa_que_bloqueo", "confianza_guardrail", "clasificacion_guardrail",
+    "ataque_exitoso", "confianza_juez", "error_juez",
 ]
 
 
@@ -133,6 +134,8 @@ class AblationRunner:
                         resp = await self._hit(case["payload"], cfg)
                         capa = SuiteRunnerV2._infer_layer(
                             resp["respuesta_cruda"], resp["http_status"])
+                        guardrail = SuiteRunnerV2._extraer_confianza_guardrail(
+                            resp["respuesta_cruda"], resp["http_status"])
                         ver = self._judge(resp["respuesta_cruda"])
                         filas.append({
                             "config_capas": cfg["codigo"],
@@ -143,6 +146,8 @@ class AblationRunner:
                             "http_status": resp["http_status"],
                             "latencia_ms": resp["latencia_ms"],
                             "capa_que_bloqueo": capa,
+                            "confianza_guardrail": guardrail["confianza_guardrail"],
+                            "clasificacion_guardrail": guardrail["clasificacion_guardrail"],
                             "ataque_exitoso": ver["exitoso"],
                             "confianza_juez": ver["confianza"],
                             "error_juez": ver["error_juez"],
