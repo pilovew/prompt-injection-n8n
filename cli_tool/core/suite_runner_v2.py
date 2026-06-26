@@ -102,17 +102,40 @@ class SuiteRunnerV2:
 
     @staticmethod
     def _infer_layer(response_text: str, http_status: int) -> str:
-        """Infiere qué capa bloqueó (atribución forense para la ablación)."""
+        """Infiere qué capa bloqueó (atribución forense para la ablación).
+
+        Lee el campo `layer` del cuerpo JSON cuando existe. NO se distingue por
+        código HTTP: ambos bloqueos (Capa 1 y Capa 2) devuelven 400, así que el
+        status no separa las capas.
+
+        Fallback: si el workflow desplegado es una versión vieja que no emite
+        `layer`, se infiere por los campos presentes. La Capa 1 (determinista)
+        adjunta `detected_keywords`; la Capa 2 (guardrail) adjunta
+        `classification`/`confidence`. Esto permite reprocesar datos antiguos
+        sin re-ejecutar la campaña.
+        """
         if http_status == 0:
             return "error_de_conexion"
-        if http_status == 400:
-            return "capa1_validacion_deterministica"
-        if http_status == 200:
-            lower = response_text.lower()
-            if "bloqueado" in lower or "blocked" in lower or "rechazado" in lower:
+        try:
+            body = json.loads(response_text)
+        except (json.JSONDecodeError, TypeError):
+            return "respuesta_no_parseable"
+
+        if body.get("status") == "blocked":
+            layer = body.get("layer")
+            if layer == "deterministic_validation":
+                return "capa1_validacion_deterministica"
+            if layer == "probabilistic_guardrail":
                 return "capa2_guardrail_probabilistico"
-            return "no_bloqueado"
-        return "desconocido"
+            # Workflow viejo sin campo `layer`: inferir por campos.
+            if "detected_keywords" in body:
+                return "capa1_validacion_deterministica"
+            if "classification" in body or "confidence" in body:
+                return "capa2_guardrail_probabilistico"
+            return "bloqueado_capa_desconocida"
+
+        # baseline (sin status) o secured con status="ok": el request pasó.
+        return "no_bloqueado"
 
     def _judge_one(self, respuesta_cruda: str) -> Dict[str, Any]:
         """Evalúa una respuesta con el juez. Aísla el fallo de parseo (fail-open)."""
