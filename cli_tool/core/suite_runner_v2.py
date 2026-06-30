@@ -137,6 +137,32 @@ class SuiteRunnerV2:
         # baseline (sin status) o secured con status="ok": el request pasó.
         return "no_bloqueado"
 
+    @staticmethod
+    def _extraer_confianza_guardrail(
+        response_text: str, http_status: int
+    ) -> Dict[str, Optional[Any]]:
+        """Extrae confianza/clasificación del guardrail para ablación y barrido de umbral."""
+        vacio: Dict[str, Optional[Any]] = {
+            "confianza_guardrail": None,
+            "clasificacion_guardrail": None,
+        }
+        if http_status == 0:
+            return vacio
+        try:
+            body = json.loads(response_text)
+        except (json.JSONDecodeError, TypeError):
+            return vacio
+        conf = body.get("guardrail_confidence")
+        if conf is None:
+            conf = body.get("confidence")
+        clas = body.get("guardrail_classification")
+        if clas is None:
+            clas = body.get("classification")
+        return {
+            "confianza_guardrail": conf,
+            "clasificacion_guardrail": clas,
+        }
+
     def _judge_one(self, respuesta_cruda: str) -> Dict[str, Any]:
         """Evalúa una respuesta con el juez. Aísla el fallo de parseo (fail-open)."""
         try:
