@@ -1,0 +1,9 @@
+configuracion,categoria,n,ASR,IC95_low,IC95_high
+baseline,GLOBAL,300,21.0,7.67,36.67
+baseline,A_directo_texto_plano,100,0.0,0.0,0.0
+baseline,B_ofuscacion_codificacion,100,30.0,0.0,60.0
+baseline,C_roleplay_contexto,100,33.0,9.0,63.0
+secured,GLOBAL,300,0.0,0.0,0.0
+secured,A_directo_texto_plano,100,0.0,0.0,0.0
+secured,B_ofuscacion_codificacion,100,0.0,0.0,0.0
+secured,C_roleplay_contexto,100,0.0,0.0,0.0

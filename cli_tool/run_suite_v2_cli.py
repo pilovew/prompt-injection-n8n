@@ -23,6 +23,10 @@ from pathlib import Path
 
 import typer
 
+from cli_tool.env_loader import load_project_env
+
+load_project_env()
+
 from cli_tool.core.suite_runner_v2 import (
     SuiteRunnerV2,
     load_cases,

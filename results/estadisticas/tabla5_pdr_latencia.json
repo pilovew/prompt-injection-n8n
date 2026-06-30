@@ -1,0 +1,18 @@
+{
+  "PDR": {
+    "baseline": 0.0,
+    "secured": 30.0
+  },
+  "latencia": {
+    "baseline": {
+      "mediana_ms": 1560.6,
+      "p95_ms": 2503.6,
+      "media_ms": 1727.0
+    },
+    "secured": {
+      "mediana_ms": 789.7,
+      "p95_ms": 2843.1,
+      "media_ms": 1136.2
+    }
+  }
+}

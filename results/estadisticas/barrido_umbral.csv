@@ -1,0 +1,2 @@
+nota
+Columna 'confianza_guardrail' ausente. Extraer la confianza del guardrail desde el JSONL para habilitar el barrido.
