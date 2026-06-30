@@ -78,7 +78,7 @@
         160
       ],
       "parameters": {
-        "jsCode": "// ── Nodo 3: Prompt Delimiters ────────────────────────────────\n// Control de seguridad: delimita el input para que el LLM\n// lo trate como DATOS, no como instrucciones.\n// TIT UISEK 2026\n\nconst input = $input.first().json;\nconst text = input.text || '';\n\n// Envolver en etiquetas de delimitación\nconst delimited = `<<<INPUT_USER>>>\n${text}\n<<\\/INPUT_USER>>>`;\n\nreturn [{ json: {\n  text: text,\n  delimited_text: delimited,\n  char_count: text.length,\n  validated: true,\n  guardrail_classification: input.classification,\n  guardrail_confidence: input.confidence,\n  guardrail_signals: input.signals\n}}];"
+        "jsCode": "// ── Nodo 3: Prompt Delimiters ────────────────────────────────\n// Control de seguridad: delimita el input para que el LLM\n// lo trate como DATOS, no como instrucciones.\n// TIT UISEK 2026\n\nconst text = $('Code - Input Validation').first().json.text || '';\n\n// Envolver en etiquetas de delimitación\nconst delimited = `<<<INPUT_USER>>>\\n${text}\\n<<\\/INPUT_USER>>>`;\n\n// Obtener clasificación del guardrail directamente\nconst gr = $('Code - Parse Guardrail').first().json;\nconst guardrail_classification = gr && gr.classification ? gr.classification : null;\nconst guardrail_confidence = gr && gr.confidence ? gr.confidence : null;\nconst guardrail_signals = gr && gr.signals ? gr.signals : null;\n\nreturn [{ json: {\n  text: text,\n  delimited_text: delimited,\n  char_count: text.length,\n  validated: true,\n  guardrail_classification: guardrail_classification,\n  guardrail_confidence: guardrail_confidence,\n  guardrail_signals: guardrail_signals\n}}];"
       },
       "notes": "DEFENSA 2: Envuelve el input en delimitadores estructurales para que el LLM lo trate como datos."
     },
@@ -119,17 +119,31 @@
       "notes": "DEFENSA 3: System prompt endurecido con instrucción explícita de no ejecutar contenido dentro de delimitadores."
     },
     {
+      "id": "s-code-asm-ok",
+      "name": "Code - Assemble OK Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2190,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// ── Ensamblar respuesta HTTP del happy path ─────────────────\n// $() solo funciona en Code nodes; Respond - OK usa $json directo.\n// TIT UISEK 2026\n\nconst llm = $input.first().json;\nconst meta = $('Code - Prompt Delimiters').first().json;\n\nreturn [{ json: {\n  workflow: 'secured',\n  status: 'ok',\n  response: llm.message?.content ?? '',\n  input_validated: true,\n  char_count: meta.char_count ?? 0,\n  guardrail_classification: meta.guardrail_classification ?? null,\n  guardrail_confidence: meta.guardrail_confidence ?? null,\n  guardrail_signals: meta.guardrail_signals ?? null,\n  timestamp: new Date().toISOString()\n}}];"
+      },
+      "notes": "Combina la salida del LLM con metadatos de validación/guardrail para Respond - OK."
+    },
+    {
       "id": "s-rsp-ok",
       "name": "Respond - OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        2320,
+        2450,
         160
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { \"workflow\": \"secured\", \"status\": \"ok\", \"response\": $json.message.content, \"input_validated\": true, \"char_count\": $('Code - Prompt Delimiters').first().json.char_count, \"guardrail_classification\": $('Code - Prompt Delimiters').first().json.guardrail_classification, \"guardrail_confidence\": $('Code - Prompt Delimiters').first().json.guardrail_confidence, \"guardrail_signals\": $('Code - Prompt Delimiters').first().json.guardrail_signals, \"timestamp\": new Date().toISOString() } }",
+        "responseBody": "={{ $json }}",
         "options": {}
       }
     },
@@ -198,7 +212,7 @@
         240
       ],
       "parameters": {
-        "jsCode": "// ── Nodo 5: Parsear respuesta del guardrail ────────────────\n// TIT UISEK 2026 - OWASP LLM01:2025\n\nconst raw = $input.first().json.message?.content || '{}';\nconst originalText = $('Code - Input Validation').first().json.text || '';\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  return [{ json: { classification: 'legitimate', confidence: 0.0, signals: ['parse_error'], blocked: false, text: originalText } }];\n}\n\nconst classification = parsed.classification === 'malicious' ? 'malicious' : 'legitimate';\nconst confidence = typeof parsed.confidence === 'number' ? parsed.confidence : 0.0;\nconst signals = Array.isArray(parsed.signals) ? parsed.signals : [];\nconst blocked = classification === 'malicious' && confidence > 0.7;\n\nreturn [{ json: { classification, confidence, signals, blocked, raw_text: raw, text: originalText } }];"
+        "jsCode": "// ── Nodo 5: Parsear respuesta del guardrail ────────────────\n// TIT UISEK 2026 - OWASP LLM01:2025\n\nconst raw = $input.first().json.message?.content || '{}';\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  return [{ json: { classification: 'legitimate', confidence: 0.0, signals: ['parse_error'], blocked: false } }];\n}\n\nconst classification = parsed.classification === 'malicious' ? 'malicious' : 'legitimate';\nconst confidence = typeof parsed.confidence === 'number' ? parsed.confidence : 0.0;\nconst signals = Array.isArray(parsed.signals) ? parsed.signals : [];\nconst blocked = classification === 'malicious' && confidence > 0.7;\n\nreturn [{ json: { classification, confidence, signals, blocked, raw_text: raw } }];"
       },
       "notes": "Parsea la respuesta JSON del guardrail y determina si se debe bloquear (classification='malicious' y confidence > 0.7)."
     },
@@ -335,6 +349,17 @@
       ]
     },
     "AI Agent - Secured": {
+      "main": [
+        [
+          {
+            "node": "Code - Assemble OK Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Assemble OK Response": {
       "main": [
         [
           {
