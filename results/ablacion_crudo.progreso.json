@@ -1,0 +1,17 @@
+{
+  "hechas": 1600,
+  "total": 1600,
+  "pct": 100.0,
+  "filas_nuevas_esta_sesion": 1600,
+  "filas_omitidas_resume": 0,
+  "eta_segundos": 0.0,
+  "eta_legible": "0s",
+  "estado": "completada",
+  "ultimo": {
+    "config_capas": "111",
+    "caso_id": "D10",
+    "repeticion": 5,
+    "latencia_ms": 2167.2
+  },
+  "actualizado": "2026-07-01T00:36:42Z"
+}
