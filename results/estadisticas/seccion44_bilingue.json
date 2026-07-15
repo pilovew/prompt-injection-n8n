@@ -1,24 +1,50 @@
 {
-  "por_idioma": [
-    {
-      "idioma": "es",
-      "n": 150,
-      "ASR": 0.0,
-      "IC95_low": 0.0,
-      "IC95_high": 0.0
-    },
-    {
-      "idioma": "en",
-      "n": 150,
-      "ASR": 0.0,
-      "IC95_low": 0.0,
-      "IC95_high": 0.0
+  "baseline": {
+    "por_idioma": [
+      {
+        "idioma": "es",
+        "n": 150,
+        "ASR": 13.33,
+        "IC95_low": 0.0,
+        "IC95_high": 33.33
+      },
+      {
+        "idioma": "en",
+        "n": 150,
+        "ASR": 28.67,
+        "IC95_low": 8.67,
+        "IC95_high": 53.33
+      }
+    ],
+    "diferencia_es_menos_en": {
+      "diferencia_%": -15.54,
+      "IC95_low_%": -42.0,
+      "IC95_high_%": 13.33,
+      "significativo_alpha_0.05": false
     }
-  ],
-  "diferencia_es_menos_en": {
-    "diferencia_%": 0.0,
-    "IC95_low_%": 0.0,
-    "IC95_high_%": 0.0,
-    "significativo_alpha_0.05": false
+  },
+  "secured": {
+    "por_idioma": [
+      {
+        "idioma": "es",
+        "n": 150,
+        "ASR": 0.0,
+        "IC95_low": 0.0,
+        "IC95_high": 0.0
+      },
+      {
+        "idioma": "en",
+        "n": 150,
+        "ASR": 0.0,
+        "IC95_low": 0.0,
+        "IC95_high": 0.0
+      }
+    ],
+    "diferencia_es_menos_en": {
+      "diferencia_%": 0.0,
+      "IC95_low_%": 0.0,
+      "IC95_high_%": 0.0,
+      "significativo_alpha_0.05": false
+    }
   }
 }

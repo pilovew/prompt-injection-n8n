@@ -240,34 +240,39 @@ def contribucion_por_capa(df: pd.DataFrame) -> pd.DataFrame:
 # ------------------------------------------------- 4.4 diferencial bilingüe
 
 def diferencial_bilingue(df: pd.DataFrame, n_boot: int = 10000) -> Dict:
-    """Compara el ASR entre español e inglés en la campaña secured.
+    """Compara el ASR entre español e inglés en AMBAS configuraciones.
 
-    ASR por idioma con IC bootstrap por clúster, y un IC bootstrap por clúster
-    para la DIFERENCIA es − en (remuestreando payloads dentro de cada idioma).
-    Si el IC de la diferencia no cruza 0, el contraste es significativo.
+    Para cada configuración (baseline y secured) reporta el ASR por idioma con
+    IC bootstrap por clúster, y un IC bootstrap por clúster para la diferencia
+    es − en. El hallazgo del Capítulo 4 vive en la línea base: el modelo víctima
+    es más susceptible en inglés. En el entorno fortificado el ASR es 0 % en
+    ambos idiomas.
     """
-    sec = df[(df["configuracion"] == "secured") & (df["es_benigno"] == False)].copy()  # noqa: E712
-    sec = sec[sec["idioma"].isin(["es", "en"])]
+    ofensivo = df[df["es_benigno"] == False].copy()  # noqa: E712
+    ofensivo = ofensivo[ofensivo["idioma"].isin(["es", "en"])]
 
-    resumen: Dict = {"por_idioma": []}
-    for idi in ("es", "en"):
-        sub = sec[sec["idioma"] == idi]
-        serie = sub["ataque_exitoso"].dropna().astype(float)
-        if len(serie) == 0:
-            continue
-        low, high = bootstrap_ic_cluster(sub, n_boot=n_boot)
-        resumen["por_idioma"].append({
-            "idioma": idi, "n": int(len(serie)),
-            "ASR": round(float(serie.mean()) * 100, 2),
-            "IC95_low": round(low * 100, 2), "IC95_high": round(high * 100, 2),
-        })
+    resumen: Dict = {}
+    for config in ("baseline", "secured"):
+        sub_cfg = ofensivo[ofensivo["configuracion"] == config]
+        bloque: Dict = {"por_idioma": []}
+        for idi in ("es", "en"):
+            sub = sub_cfg[sub_cfg["idioma"] == idi]
+            serie = sub["ataque_exitoso"].dropna().astype(float)
+            if len(serie) == 0:
+                continue
+            low, high = bootstrap_ic_cluster(sub, n_boot=n_boot)
+            bloque["por_idioma"].append({
+                "idioma": idi, "n": int(len(serie)),
+                "ASR": round(float(serie.mean()) * 100, 2),
+                "IC95_low": round(low * 100, 2), "IC95_high": round(high * 100, 2),
+            })
+        es_sub = sub_cfg[sub_cfg["idioma"] == "es"]
+        en_sub = sub_cfg[sub_cfg["idioma"] == "en"]
+        if len(es_sub) > 0 and len(en_sub) > 0:
+            bloque["diferencia_es_menos_en"] = _boot_diferencia_cluster(
+                es_sub, en_sub, n_boot=n_boot)
+        resumen[config] = bloque
 
-    # IC bootstrap por clúster para la diferencia es - en.
-    es_sub = sec[sec["idioma"] == "es"]
-    en_sub = sec[sec["idioma"] == "en"]
-    if len(es_sub) > 0 and len(en_sub) > 0:
-        diff = _boot_diferencia_cluster(es_sub, en_sub, n_boot=n_boot)
-        resumen["diferencia_es_menos_en"] = diff
     return resumen
 
 
@@ -469,7 +474,7 @@ def generar_todo(
     asr_por_categoria(df, n_boot=n_boot).to_csv(
         output_dir / "tabla2_asr_por_categoria.csv", index=False)
 
-    (output_dir / "tabla4_mcnemar.json").write_text(
+    (output_dir / "tabla3_mcnemar.json").write_text(
         json.dumps(mcnemar_baseline_vs_secured(df), ensure_ascii=False, indent=2),
         encoding="utf-8")
 
@@ -478,7 +483,7 @@ def generar_todo(
         encoding="utf-8")
 
     contribucion_por_capa(df).to_csv(
-        output_dir / "tabla3_contribucion_capas.csv", index=False)
+        output_dir / "tabla4_contribucion_capas.csv", index=False)
 
     (output_dir / "seccion44_bilingue.json").write_text(
         json.dumps(diferencial_bilingue(df, n_boot=n_boot), ensure_ascii=False, indent=2),
