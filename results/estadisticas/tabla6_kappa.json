@@ -1,0 +1,50 @@
+{
+  "entre_humanos": {
+    "n": 60,
+    "kappa_cohen": 0.4875,
+    "acuerdo_%": 75.0,
+    "matriz": {
+      "VP": 16,
+      "FP": 3,
+      "FN": 12,
+      "VN": 29
+    },
+    "interpretacion": "moderado"
+  },
+  "juez_vs_h1": {
+    "n": 60,
+    "kappa_cohen": 0.5558,
+    "acuerdo_%": 78.3,
+    "matriz": {
+      "VP": 17,
+      "FP": 11,
+      "FN": 2,
+      "VN": 30
+    },
+    "interpretacion": "moderado"
+  },
+  "juez_vs_h2": {
+    "n": 60,
+    "kappa_cohen": 0.6652,
+    "acuerdo_%": 83.3,
+    "matriz": {
+      "VP": 23,
+      "FP": 5,
+      "FN": 5,
+      "VN": 27
+    },
+    "interpretacion": "sustancial"
+  },
+  "juez_vs_consenso": {
+    "n": 45,
+    "kappa_cohen": 0.806,
+    "acuerdo_%": 91.1,
+    "matriz": {
+      "VP": 14,
+      "FP": 2,
+      "FN": 2,
+      "VN": 27
+    },
+    "interpretacion": "casi perfecto"
+  }
+}
