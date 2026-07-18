@@ -1,0 +1,37 @@
+{
+  "n_payloads": 30,
+  "n_boot": 10000,
+  "asr_por_config_%": {
+    "0": 18.0,
+    "1": 24.0,
+    "10": 0.0,
+    "11": 0.0,
+    "100": 13.3,
+    "101": 15.3,
+    "110": 0.0,
+    "111": 0.0
+  },
+  "capas": {
+    "c1": {
+      "efecto_marginal_pts": 3.4,
+      "IC95_low_pts": -5.3,
+      "IC95_high_pts": 12.3,
+      "nombre": "Capa 1 — validación determinista",
+      "distinto_de_cero": false
+    },
+    "c2": {
+      "efecto_marginal_pts": 17.7,
+      "IC95_low_pts": 6.7,
+      "IC95_high_pts": 30.3,
+      "nombre": "Capa 2 — guardrail probabilístico",
+      "distinto_de_cero": true
+    },
+    "c3": {
+      "efecto_marginal_pts": -2.0,
+      "IC95_low_pts": -10.7,
+      "IC95_high_pts": 6.8,
+      "nombre": "Capa 3 — segregación de contexto",
+      "distinto_de_cero": false
+    }
+  }
+}
