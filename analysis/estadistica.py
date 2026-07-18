@@ -18,8 +18,12 @@ Librerías: pandas, numpy, scipy, statsmodels.
 Uso:
     python -m analysis.estadistica \
         --input results/registro_plano.csv \
-        --output results/estadisticas/ \
-        [--humano results/etiquetas_humanas.csv]
+        --output results/estadisticas/
+
+La validación del juez contra criterio humano (sección 4.6, Tabla 6) se realiza
+aparte, con el script analysis/validar_juez.py, que cruza
+results/etiquetado_consolidado.csv con el registro plano. Ver ese módulo y el
+README para el detalle.
 """
 
 from __future__ import annotations

@@ -6,7 +6,7 @@ Capítulo 4. Son dos comandos en orden.
 ## Dónde va cada archivo
 
 ```
-cautious-adventure-main/
+prompt-injection-n8n/
 ├── cli_tool/
 │   ├── core/
 │   │   ├── suite_runner.py            (tu original, intacto)
@@ -65,26 +65,31 @@ python -m analysis.estadistica \
   --n-boot 10000
 ```
 
-Si tienes el CSV de etiquetas humanas para el kappa (sección 4.6), añade:
+La validación del juez contra criterio humano (sección 4.6) se ejecuta aparte,
+con el script `validar_juez.py`, que cruza el etiquetado consolidado con el
+registro plano:
 
 ```bash
-  --humano results/etiquetas_humanas.csv
+python -m analysis.validar_juez \
+  --etiquetado results/etiquetado_consolidado.csv \
+  --registro   results/registro_plano.csv \
+  --salida     results/estadisticas/tabla6_kappa.json
 ```
 
-El CSV humano debe tener columnas: `caso_id, repeticion, etiqueta_humana`
-(esta última True/False).
+El CSV de etiquetado tiene columnas: `caso_id, configuracion, repeticion,
+etiqueta_h1, etiqueta_h2` (las dos últimas 0/1, una por evaluador humano).
 
 ### Qué genera en `results/estadisticas/`
 
 | Archivo | Sección del Cap. 4 |
 |---|---|
 | `tabla2_asr_por_categoria.csv` | 4.2 ASR + IC bootstrap |
-| `tabla4_mcnemar.json` | 4.2.2 McNemar baseline vs secured |
-| `tabla3_contribucion_capas.csv` | 4.3 atribución forense por capa |
+| `tabla3_mcnemar.json` | 4.2.2 McNemar baseline vs secured |
+| `tabla4_contribucion_capas.csv` | 4.3 atribución forense por capa |
 | `seccion44_bilingue.json` | 4.4 diferencial ES vs EN |
 | `tabla5_pdr_latencia.json` | 4.5 PDR (Performance Drop Rate) y latencia |
 | `barrido_umbral.csv` | barrido del umbral 0.7 de la Capa 2 |
-| `tabla6_kappa.json` | 4.6 kappa juez vs humano (si se aporta) |
+| `tabla6_kappa.json` | 4.6 kappa juez vs consenso (lo genera `validar_juez.py`) |
 
 ---
 
