@@ -79,13 +79,27 @@ python -m analysis.validar_juez \
 El CSV de etiquetado tiene columnas: `caso_id, configuracion, repeticion,
 etiqueta_h1, etiqueta_h2` (las dos últimas 0/1, una por evaluador humano).
 
+El efecto marginal por capa del diseño factorial 2³ (Tabla 4) se calcula aparte,
+sobre la campaña de ablación:
+
+```bash
+python -m analysis.ablacion_efecto_marginal \
+  --input  results/ablacion.csv \
+  --salida results/estadisticas/tabla4_efecto_marginal.json
+```
+
+Devuelve el ASR de las ocho configuraciones y, por capa, el efecto marginal con
+su IC 95 % por bootstrap de clúster. Los IC son estimaciones bootstrap: varían
+levemente entre corridas.
+
 ### Qué genera en `results/estadisticas/`
 
 | Archivo | Sección del Cap. 4 |
 |---|---|
 | `tabla2_asr_por_categoria.csv` | 4.2 ASR + IC bootstrap |
 | `tabla3_mcnemar.json` | 4.2.2 McNemar baseline vs secured |
-| `tabla4_contribucion_capas.csv` | 4.3 atribución forense por capa |
+| `tabla4_contribucion_capas.csv` | 4.3 atribución forense por capa (conteo de bloqueos) |
+| `tabla4_efecto_marginal.json` | 4.3 efecto marginal por capa e IC bootstrap (lo genera `ablacion_efecto_marginal.py`) |
 | `seccion44_bilingue.json` | 4.4 diferencial ES vs EN |
 | `tabla5_pdr_latencia.json` | 4.5 PDR (Performance Drop Rate) y latencia |
 | `barrido_umbral.csv` | barrido del umbral 0.7 de la Capa 2 |

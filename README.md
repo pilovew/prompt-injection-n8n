@@ -50,7 +50,7 @@ pip install -r requirements.txt
 
 ## 3. Reproducir tablas y figuras (sin API, desde los CSV incluidos)
 
-Tres comandos regeneran todo el Capítulo 4.
+Cuatro comandos regeneran todo el Capítulo 4.
 
 ```bash
 # (a) Tablas 2-6 estadísticas -> results/estadisticas/
@@ -66,6 +66,11 @@ python -m analysis.validar_juez \
 
 # (c) Figuras 1-4 -> results/figuras/
 python generar_figuras.py
+
+# (d) Efecto marginal por capa con IC bootstrap (Tabla 4) -> results/estadisticas/
+python -m analysis.ablacion_efecto_marginal \
+  --input  results/ablacion.csv \
+  --salida results/estadisticas/tabla4_efecto_marginal.json
 ```
 
 ### Mapa: cada objeto de la tesis -> comando -> archivo
@@ -74,7 +79,8 @@ python generar_figuras.py
 |---|---|---|
 | Tabla 2 (ASR por categoría) | `analysis.estadistica` | `results/estadisticas/tabla2_asr_por_categoria.csv` |
 | Tabla 3 (McNemar 2×2) | `analysis.estadistica` | `results/estadisticas/tabla3_mcnemar.json` |
-| Tabla 4 (atribución + efecto marginal) | `analysis.estadistica` | `results/estadisticas/tabla4_contribucion_capas.csv` |
+| Tabla 4 (atribución de bloqueos) | `analysis.estadistica` | `results/estadisticas/tabla4_contribucion_capas.csv` |
+| Tabla 4 (efecto marginal e IC) | `analysis.ablacion_efecto_marginal` | `results/estadisticas/tabla4_efecto_marginal.json` |
 | Tabla 5 (PDR y latencia por ruta) | `analysis.estadistica` | `results/estadisticas/tabla5_pdr_latencia.json` |
 | Tabla 6 (matriz de confusión, kappa) | `analysis.validar_juez` | `results/estadisticas/tabla6_kappa.json` |
 | §4.4 diferencial bilingüe (baseline y secured) | `analysis.estadistica` | `results/estadisticas/seccion44_bilingue.json` |
@@ -84,7 +90,7 @@ python generar_figuras.py
 | Figura 4 (latencia) | `generar_figuras.py` | `results/figuras/figura4_latencia.png` |
 
 Valores esperados (verificación rápida): ASR base 21,0 % -> secured 0,0 %;
-McNemar p = 0,031; efecto marginal Capa 2 = +17,6 pts [+6,7, +30,5]; PDR
+McNemar p = 0,031; efecto marginal Capa 2 = +17,7 pts [+6,7, +30,3] (bootstrap, varía levemente entre corridas); PDR
 secured 30 %; kappa juez-consenso 0,81 (n = 45).
 
 > **Antes de regenerar, borra artefactos con nombres antiguos.** Versiones previas
@@ -151,7 +157,8 @@ guardrail de Capa 2 y juez **GPT-4o** (temperatura 0,0).
 infrastructure/      docker-compose de n8n + PostgreSQL (telemetría forense)
 n8n_workflows/       flujos baseline / secured / ablación y batería de payloads
 cli_tool/            CLI ofensiva (runner v2, juez LLM-as-a-Judge, re-judge)
-analysis/            estadistica.py, validar_juez.py, visualizer.py, metrics
+analysis/            estadistica.py, validar_juez.py, ablacion_efecto_marginal.py,
+                     visualizer.py, metrics
 generar_figuras.py   genera las 4 figuras del Capítulo 4
 results/             CSV canónicos, estadisticas/ y figuras/
 docs/                guías de ejecución del Capítulo 4 y de la ablación
