@@ -4,22 +4,31 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 CONTAINER = "n8n"
 WORKFLOW_FILE = Path(__file__).resolve().parents[1] / "n8n_workflows/secured/TIT_secured_ablacion.json"
-OPENAI_CRED_ID = "ulEOkUmHPNGLNhyT"
 
 
 def main() -> int:
+    openai_cred_id = os.environ.get("N8N_OPENAI_CRED_ID")
+    if not openai_cred_id:
+        print(
+            "Falta la variable de entorno N8N_OPENAI_CRED_ID: el ID de la credencial "
+            "OpenAI ya configurada en tu instancia de n8n (Settings > Credentials).",
+            file=sys.stderr,
+        )
+        return 1
+
     data = json.loads(WORKFLOW_FILE.read_text(encoding="utf-8"))
     data["active"] = False
     for node in data.get("nodes", []):
         creds = node.get("credentials", {}).get("openAiApi")
         if creds and creds.get("id") == "YOUR_OPENAI_CREDENTIAL_ID":
-            creds["id"] = OPENAI_CRED_ID
+            creds["id"] = openai_cred_id
             creds["name"] = "OpenAi account"
 
     tmp = Path(__file__).resolve().parent / "_ablacion_import.json"

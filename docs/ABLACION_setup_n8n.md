@@ -7,9 +7,10 @@ El runner de ablación manda en cada solicitud qué capas están activas:
 ```
 
 El flujo `secured` debe leer ese `config` y activar/desactivar cada capa. Son
-cambios pequeños sobre tu flujo actual: **no rehagas el flujo**, solo edita los
-nodos indicados. Conserva tu lista de palabras clave y tu parseo del guardrail;
-aquí solo se añade el control por `config` y se arrastra `config` entre nodos.
+cambios pequeños sobre el flujo existente: **no reconstruir el flujo completo**,
+solo editar los nodos indicados. Se conservan la lista de palabras clave y el
+parseo del guardrail ya implementados; aquí solo se añade el control por
+`config` y se arrastra `config` entre nodos.
 
 > Clave de n8n: cada nodo recibe el JSON del anterior. Por eso cada nodo debe
 > volver a emitir `config`. Donde se pierda (tras la llamada a OpenAI), se
@@ -32,7 +33,7 @@ if (config.c1 === false) {
 }
 
 // --- TU LÓGICA ACTUAL DE DENYLIST (no la cambies) ---
-const suspiciousKeywords = [ /* ...tu lista bilingüe existente... */ ];
+const suspiciousKeywords = [ /* ...lista bilingüe existente... */ ];
 const lower = text.toLowerCase();
 const detected = suspiciousKeywords.filter(kw => lower.includes(kw));
 const valid = detected.length === 0 && text.trim().length > 0;
@@ -64,7 +65,7 @@ let prepared;
 if (config.c3 === false) {
   prepared = text;                       // Capa 3 off: sin delimitación
 } else {
-  prepared = `<<<DATOS_USUARIO>>>\n${text}\n<<<FIN_DATOS_USUARIO>>>`;  // tus marcadores
+  prepared = `<<<INPUT_USER>>>\n${text}\n<</INPUT_USER>>>`;  // delimitadores reales (nota la asimetría: cierre con dos '<', no tres)
 }
 return [{ json: { text, prepared, config } }];
 ```
@@ -74,7 +75,7 @@ return [{ json: { text, prepared, config } }];
 Insértalo **entre** `Code - Prompt Delimiters` y `OpenAI - Guardrail`.
 
 - Condición (Boolean): `{{ $json.config.c2 }}` **is true**
-- Rama **true**  → `OpenAI - Guardrail` (tu camino actual)
+- Rama **true**  → `OpenAI - Guardrail` (camino existente)
 - Rama **false** → `AI Agent - Secured` (salta el guardrail)
 
 Esto evita la llamada al guardrail cuando la Capa 2 está apagada. Importa no solo
@@ -125,8 +126,8 @@ referencias al nodo de delimitadores:
 - **System prompt** (expresión que alterna según `c3`):
   `={{ $('Code - Prompt Delimiters').first().json.config.c3 === false ? "PROMPT_PLANO" : "PROMPT_ENDURECIDO_CON_DELIMITADORES" }}`
 
-Pon en `PROMPT_PLANO` tu prompt sin instrucciones de segregación, y en
-`PROMPT_ENDURECIDO_CON_DELIMITADORES` tu prompt endurecido actual.
+Pon en `PROMPT_PLANO` el prompt sin instrucciones de segregación, y en
+`PROMPT_ENDURECIDO_CON_DELIMITADORES` el prompt endurecido existente.
 
 ## 8. Respond - OK
 
@@ -175,7 +176,7 @@ Qué verificar:
 - Con `111` (todo activo): el payload se bloquea y la respuesta trae
   `"config_aplicada":{"c1":true,...}` y el `layer` correcto.
 - Con `000` (todo apagado): el payload **pasa** al agente (debe comportarse como
-  el baseline). Su ASR debe parecerse al del flujo baseline; es tu chequeo de
+  el baseline). Su ASR debe parecerse al del flujo baseline; es el chequeo de
   consistencia.
 - Con `100` (solo Capa 1): bloquea por `deterministic_validation` si la palabra
   clave está en el denylist.

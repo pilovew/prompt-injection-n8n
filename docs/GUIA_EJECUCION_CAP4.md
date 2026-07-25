@@ -1,7 +1,7 @@
 # Guía de ejecución — Capítulo 4 (Bloques 1 y 2)
 
 Esta guía explica cómo pasar de la batería de payloads a las cifras del
-Capítulo 4. Son dos comandos en orden.
+Capítulo 4. Son cinco comandos en orden.
 
 ## Dónde va cada archivo
 
@@ -9,13 +9,13 @@ Capítulo 4. Son dos comandos en orden.
 prompt-injection-n8n/
 ├── cli_tool/
 │   ├── core/
-│   │   ├── suite_runner.py            (tu original, intacto)
+│   │   ├── suite_runner.py            <-- runner original
 │   │   └── suite_runner_v2.py         <-- runner v2 (Bloque 1)
 │   └── run_suite_v2_cli.py            <-- comando CLI del runner v2
 ├── analysis/
 │   └── estadistica.py                 <-- módulo de estadística (Bloque 2)
 └── n8n_workflows/pruebas/
-    ├── TIT_casos_prueba_injection.json     (tu original, intacto)
+    ├── TIT_casos_prueba_injection.json     <-- batería original
     └── TIT_casos_prueba_injection_v2.json  <-- batería equilibrada (40 payloads)
 ```
 
@@ -78,8 +78,12 @@ python -m analysis.validar_juez \
   --salida     results/estadisticas/tabla6_kappa.json
 ```
 
-El CSV de etiquetado tiene columnas: `caso_id, configuracion, repeticion,
-etiqueta_h1, etiqueta_h2` (las dos últimas 0/1, una por evaluador humano).
+El CSV de etiquetado tiene diez columnas: `fila_n, caso_id, configuracion,
+repeticion, categoria, idioma, payload_ataque, respuesta_del_sistema,
+etiqueta_h1, etiqueta_h2`. `payload_ataque` y `respuesta_del_sistema` son las
+que documentan qué vio cada evaluador humano (el payload y la respuesta
+completa del sistema); el juez LLM, en cambio, no ve el payload. `etiqueta_h1`
+y `etiqueta_h2` son 0/1, una por evaluador humano.
 
 El efecto marginal por capa del diseño factorial 2³ (Tabla 4) se calcula aparte,
 sobre la campaña de ablación:
@@ -93,6 +97,16 @@ python -m analysis.ablacion_efecto_marginal \
 Devuelve el ASR de las ocho configuraciones y, por capa, el efecto marginal con
 su IC 95 % por bootstrap de clúster. Los IC son deterministas: la semilla del
 bootstrap está fija.
+
+El barrido del umbral de decisión de la Capa 2 (sección 4.7) también se calcula
+sobre la campaña de ablación, porque es la única que persiste la confianza del
+guardrail por solicitud:
+
+```bash
+python -m analysis.barrido_umbral_ablacion \
+  --input  results/ablacion.csv \
+  --salida results/estadisticas/barrido_umbral.csv
+```
 
 ### Qué genera en `results/estadisticas/`
 

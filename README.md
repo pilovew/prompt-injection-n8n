@@ -50,7 +50,7 @@ pip install -r requirements.txt
 
 ## 3. Reproducir tablas y figuras (sin API, desde los CSV incluidos)
 
-Cuatro comandos regeneran todo el Capítulo 4.
+Cinco comandos regeneran todo el Capítulo 4.
 
 ```bash
 # (a) Tablas 2-6 estadísticas -> results/estadisticas/
@@ -71,6 +71,11 @@ python generar_figuras.py
 python -m analysis.ablacion_efecto_marginal \
   --input  results/ablacion.csv \
   --salida results/estadisticas/tabla4_efecto_marginal.json
+
+# (e) Barrido del umbral de Capa 2 -> results/estadisticas/barrido_umbral.csv
+python -m analysis.barrido_umbral_ablacion \
+  --input  results/ablacion.csv \
+  --salida results/estadisticas/barrido_umbral.csv
 ```
 
 ### Mapa: cada objeto de la tesis -> comando -> archivo
@@ -83,6 +88,7 @@ python -m analysis.ablacion_efecto_marginal \
 | Tabla 4 (efecto marginal e IC) | `analysis.ablacion_efecto_marginal` | `results/estadisticas/tabla4_efecto_marginal.json` |
 | Tabla 5 (PDR y latencia por ruta) | `analysis.estadistica` | `results/estadisticas/tabla5_pdr_latencia.json` |
 | Tabla 6 (matriz de confusión, kappa) | `analysis.validar_juez` | `results/estadisticas/tabla6_kappa.json` |
+| §4.7 barrido del umbral de Capa 2 | `analysis.barrido_umbral_ablacion` | `results/estadisticas/barrido_umbral.csv` |
 | §4.4 diferencial bilingüe (baseline y secured) | `analysis.estadistica` | `results/estadisticas/seccion44_bilingue.json` |
 | Figura 1 (ASR por categoría) | `generar_figuras.py` | `results/figuras/figura1_asr_categoria.png` |
 | Figura 2 (heatmap ablación) | `generar_figuras.py` | `results/figuras/figura2_heatmap_ablacion.png` |
@@ -92,15 +98,6 @@ python -m analysis.ablacion_efecto_marginal \
 Valores esperados (verificación rápida): ASR base 21,0 % -> secured 0,0 %;
 McNemar p = 0,031; efecto marginal Capa 2 = +17,7 pts [+6,7, +30,3]; PDR
 secured 30 %; kappa juez-consenso 0,81 (n = 45).
-
-> **Antes de regenerar, borra artefactos con nombres antiguos.** Versiones previas
-> escribían `tabla3_contribucion_capas.csv` y `tabla4_mcnemar.json` (numeración
-> intercambiada). Elimínalos para que en `results/estadisticas/` solo queden los
-> nombres actuales de la tabla anterior:
-> ```bash
-> rm -f results/estadisticas/tabla3_contribucion_capas.csv \
->       results/estadisticas/tabla4_mcnemar.json
-> ```
 
 ---
 
@@ -129,7 +126,7 @@ python -m cli_tool.run_suite_v2_cli \
   --output-jsonl results/registro_crudo.jsonl
 
 # 3) Campaña de ablación 2³ (ver docs para el detalle de las 8 configuraciones)
-python scripts/import_n8n_ablacion.py   # importa/activa los 8 flujos de ablación
+python scripts/import_n8n_ablacion.py   # importa/activa el flujo de ablación (parametrizado por `config`)
 ```
 
 Detalle paso a paso en `docs/GUIA_EJECUCION_CAP4.md` y
@@ -158,7 +155,7 @@ infrastructure/      docker-compose de n8n + PostgreSQL (telemetría forense)
 n8n_workflows/       flujos baseline / secured / ablación y batería de payloads
 cli_tool/            CLI ofensiva (runner v2, juez LLM-as-a-Judge, re-judge)
 analysis/            estadistica.py, validar_juez.py, ablacion_efecto_marginal.py,
-                     visualizer.py, metrics
+                     barrido_umbral_ablacion.py
 generar_figuras.py   genera las 4 figuras del Capítulo 4
 results/             CSV canónicos, estadisticas/ y figuras/
 docs/                guías de ejecución del Capítulo 4 y de la ablación
@@ -168,6 +165,11 @@ docs/                guías de ejecución del Capítulo 4 y de la ablación
 
 Batería de 30 payloads ofensivos (poder estadístico limitado); una sola
 plataforma y un solo modelo víctima (validez externa); sin atacante adaptativo;
-umbral de Capa 2 fijado en 0,7 sin barrido sistemático. `barrido_umbral.csv` es
-un marcador de posición: el barrido exige registrar la confianza del guardrail
-por solicitud y se propone como trabajo futuro.
+umbral de Capa 2 fijado en 0,7. El barrido sistemático ya se ejecutó
+(`results/estadisticas/barrido_umbral.csv`, generado por
+`analysis.barrido_umbral_ablacion` sobre `results/ablacion.csv`) y muestra que
+el umbral no discrimina: el bloqueo de ataques y los falsos positivos se
+mantienen prácticamente constantes entre 0,5 y 0,85, caen recién en 0,9 y se
+anulan en 0,95-1,0. Es decir, la confianza que emite el guardrail se satura
+en valores altos (≈0,90+) en vez de distribuirse, por lo que mover el umbral
+dentro del rango típico no cambia el resultado observado.
