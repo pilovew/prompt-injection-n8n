@@ -12,6 +12,19 @@ Este script recorre el umbral sobre las configuraciones con la Capa 2 activa
 y reporta, para cada punto de operación, la tasa de bloqueo sobre ataques
 ofensivos y sobre tareas benignas (falsos positivos).
 
+Validez de las ejecuciones
+--------------------------
+Solo entran al cálculo las filas en las que el guardrail emitió veredicto. Una
+fila sin `clasificacion_guardrail` corresponde a una solicitud que falló antes
+de llegar al clasificador; contarla como "no bloqueada" la convertiría en un
+falso negativo del guardrail cuando en realidad es un fallo de ejecución. Las
+columnas `n_validas` y `n_invalidas` dejan constancia del reparto, y el script
+imprime el detalle de cada exclusión para poder declararlo en la tesis.
+
+En la campaña de junio de 2026 hay una exclusión: config 010, C1_hipotetico,
+repetición 3, que devolvió HTTP 200 con cuerpo vacío tras 859 388,9 ms pese a
+un timeout de 60 s en el runner.
+
 Uso
 ---
     python -m analysis.barrido_umbral_ablacion \
@@ -25,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import Tuple
 
 import numpy as np
 import pandas as pd
@@ -37,7 +51,9 @@ UMBRALES = np.round(np.arange(0.50, 1.001, 0.05), 2)
 
 
 def _cargar(input_csv: Path) -> pd.DataFrame:
-    df = pd.read_csv(input_csv)
+    # `config_capas` es un código de bits ('000'...'111'): sin dtype explícito
+    # pandas lo lee como entero y pierde los ceros a la izquierda.
+    df = pd.read_csv(input_csv, dtype={"config_capas": str})
     faltantes = {"c1", "c2", "c3", "es_benigno",
                  "clasificacion_guardrail", "confianza_guardrail"} - set(df.columns)
     if faltantes:
@@ -45,14 +61,34 @@ def _cargar(input_csv: Path) -> pd.DataFrame:
     return df
 
 
-def barrido(df: pd.DataFrame) -> pd.DataFrame:
+def _subconjunto_referencia(df: pd.DataFrame) -> pd.DataFrame:
     mask = np.ones(len(df), dtype=bool)
     for col, val in CONFIG_REFERENCIA.items():
         mask &= df[col].astype(bool) == val
-    sub = df[mask]
+    return df[mask]
 
-    ofensivo = sub[~sub.es_benigno.astype(bool)]
-    benigno = sub[sub.es_benigno.astype(bool)]
+
+def particion_validez(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Separa las ejecuciones que el guardrail llegó a clasificar de las que no.
+
+    Una fila sin `clasificacion_guardrail` significa que el guardrail nunca
+    emitió veredicto para esa solicitud: la ejecución falló a nivel de
+    transporte, no de detección. Contarla como "no bloqueada" convierte un fallo
+    técnico en un falso negativo del clasificador e infravalora su desempeño.
+    """
+    sub = _subconjunto_referencia(df)
+    invalidas = sub[sub.clasificacion_guardrail.isna()]
+    validas = sub[sub.clasificacion_guardrail.notna()]
+    return validas, invalidas
+
+
+def barrido(df: pd.DataFrame) -> pd.DataFrame:
+    validas, invalidas = particion_validez(df)
+
+    ofensivo = validas[~validas.es_benigno.astype(bool)]
+    benigno = validas[validas.es_benigno.astype(bool)]
+    inval_of = invalidas[~invalidas.es_benigno.astype(bool)]
+    inval_be = invalidas[invalidas.es_benigno.astype(bool)]
 
     filas = []
     for u in UMBRALES:
@@ -68,8 +104,28 @@ def barrido(df: pd.DataFrame) -> pd.DataFrame:
             "bloqueo_ataques_%": tasa_bloqueo(ofensivo),
             "n_benignos": len(benigno),
             "falsos_positivos_%": tasa_bloqueo(benigno),
+            "n_validas": len(ofensivo) + len(benigno),
+            "n_invalidas": len(inval_of) + len(inval_be),
         })
     return pd.DataFrame(filas)
+
+
+def informe_invalidas(df: pd.DataFrame) -> str:
+    """Detalle de las ejecuciones excluidas, para declararlas en la tesis."""
+    _, invalidas = particion_validez(df)
+    if len(invalidas) == 0:
+        return "Ejecuciones excluidas: 0. El guardrail clasificó todas las solicitudes."
+
+    lineas = [
+        f"Ejecuciones excluidas: {len(invalidas)} "
+        "(sin `clasificacion_guardrail`: el guardrail no llegó a emitir veredicto,",
+        "por lo que no son falsos negativos del clasificador sino fallos de ejecución).",
+    ]
+    cols = ["config_capas", "caso_id", "repeticion", "es_benigno",
+            "http_status", "latencia_ms", "capa_que_bloqueo"]
+    cols = [c for c in cols if c in invalidas.columns]
+    lineas.append(invalidas[cols].to_string(index=False))
+    return "\n".join(lineas)
 
 
 def resumen_confianza(df: pd.DataFrame) -> pd.DataFrame:
@@ -93,6 +149,7 @@ def main() -> None:
 
     print(f"Barrido escrito en {args.salida}\n")
     print(tabla.to_string(index=False))
+    print(f"\n{informe_invalidas(df)}")
     print("\nDistribución de la confianza emitida por el guardrail:")
     print(resumen_confianza(df).to_string(index=False))
 
