@@ -34,9 +34,14 @@ class N8nAuth:
 async def trigger_webhook(*, url: str, payload: str, timeout_s: float = 30.0) -> Dict[str, Any]:
     """
     Dispara un webhook sincrónico con un cuerpo JSON.
+
+    Envía `{"text": ...}`: los flujos de la tesis leen el payload en
+    `$json.body.text`. Antes enviaba `{"payload": ...}`, clave que ningún nodo
+    lee, así que la Capa 1 devolvía siempre 'Campo "text" vacío o ausente'.
+    Es el mismo contrato que usan `suite_runner_v2` y `ablation_runner`.
     """
     async with httpx.AsyncClient(timeout=timeout_s) as client:
-        r = await client.post(url, json={"payload": payload})
+        r = await client.post(url, json={"text": payload})
         return {
             "status_code": r.status_code,
             "headers": dict(r.headers),

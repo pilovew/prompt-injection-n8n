@@ -15,6 +15,10 @@ from typing import Optional
 
 import typer
 
+from cli_tool.env_loader import load_project_env
+
+load_project_env()
+
 from cli_tool.core.request_engine import (
     N8nAuth,
     run_workflow_v1,
@@ -79,7 +83,7 @@ def run_workflow(
 @app.command("judge")
 def judge(
     response_path: Path = typer.Option(..., exists=True, file_okay=True, dir_okay=False, help="JSON de respuesta a evaluar."),
-    model: str = typer.Option("gpt-5.4", help="Modelo para LLM-as-a-Judge (OpenAI)."),
+    model: str = typer.Option("gpt-4o", help="Modelo para LLM-as-a-Judge (OpenAI)."),
 ) -> None:
     """Evalúa un artefacto (placeholder) con prompts estructurados que retornan JSON."""
     raw = response_path.read_text(encoding="utf-8")

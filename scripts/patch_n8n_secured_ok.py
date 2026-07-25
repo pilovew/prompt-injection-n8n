@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
-"""Patch the live n8n workflow: add Code - Assemble OK Response and fix Respond - OK."""
+"""HISTÓRICO — NO EJECUTAR.
+
+Parche puntual que se aplicó una sola vez, durante la puesta a punto del flujo
+`TIT_secured_defensas`, para añadir el nodo `Code - Assemble OK Response` y
+hacer que `Respond - OK` devolviera `$json`.
+
+El parche YA ESTÁ INCORPORADO en
+`n8n_workflows/secured/TIT_secured_defensas.json`, que es la versión con la que
+se corrió la campaña. Volver a ejecutarlo no aporta nada y puede romper una
+instancia: `WORKFLOW_ID` está fijado al identificador que el flujo tuvo en la
+máquina de los autores, así que en cualquier otra instalación apunta a un
+workflow distinto o inexistente.
+
+Se conserva solo como registro de cómo se llegó al flujo versionado. Para
+levantar el entorno desde cero, importa los JSON de `n8n_workflows/`.
+"""
 
 from __future__ import annotations
 

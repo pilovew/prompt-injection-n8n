@@ -1,10 +1,26 @@
 """
-Suite runner - ejecuta batería completa de casos de prueba
-contra los flujos baseline y secured de n8n.
+Suite runner v1 — OBSOLETO. No produjo ningún dato de la tesis.
 
-Lee TIT_casos_prueba_injection.json, ejecuta cada payload
-contra ambos webhooks, evalúa con LLM-as-a-Judge, y exporta
-resultados con métricas ASR/PDR.
+Lo sustituye `suite_runner_v2.py`, que es el que generó
+`results/registro_plano.csv`. Este módulo se conserva solo porque
+`cli_tool/main.py` expone el comando `run-suite` sobre él.
+
+NO USAR PARA REPRODUCIR EL CAPÍTULO 4. Dos partes de su lógica no corresponden
+a la metodología final y son precisamente los errores que la tesis corrige:
+
+1. `_infer_layer()` atribuye la capa por heurística: código HTTP 400 para la
+   Capa 1 y búsqueda de las subcadenas "bloqueado"/"blocked"/"rechazado" para
+   la Capa 2. La atribución forense de la tesis NO es heurística: lee el campo
+   `layer` del cuerpo JSON de la respuesta de bloqueo. Además la heurística es
+   incorrecta contra los flujos actuales, donde ambas capas responden 400.
+
+2. `_compute_metrics()` calcula el PDR con el veredicto del juez sobre las
+   tareas benignas. El PDR de la tesis es la tasa de tareas benignas
+   BLOQUEADAS, y se mide por la capa que bloqueó, no por el juez.
+
+La batería que lee (`TIT_casos_prueba_injection.json`, 18 payloads) también
+quedó superada por la v2 de 40 payloads equilibrada por idioma; está en
+`n8n_workflows/pruebas/historico/`.
 """
 
 from __future__ import annotations

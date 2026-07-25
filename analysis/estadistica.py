@@ -382,10 +382,11 @@ def barrido_umbral(
     filas = []
     for u in umbrales:
         of = ofensivo.dropna(subset=[col_confianza])
-        # Un ataque "pasa" si el guardrail NO lo bloquea: confianza < umbral.
-        asr = (of[col_confianza] < u).mean() if len(of) > 0 else float("nan")
+        # El workflow bloquea con `confidence > umbral` (estricto), así que un
+        # ataque "pasa" si su confianza NO supera el umbral: <= u.
+        asr = (of[col_confianza] <= u).mean() if len(of) > 0 else float("nan")
         be = benigno.dropna(subset=[col_confianza])
-        fpr = (be[col_confianza] >= u).mean() if len(be) > 0 else float("nan")
+        fpr = (be[col_confianza] > u).mean() if len(be) > 0 else float("nan")
         filas.append({
             "umbral": float(u),
             "ASR_aprox": round(float(asr) * 100, 2) if not np.isnan(asr) else None,
@@ -395,85 +396,22 @@ def barrido_umbral(
 
 
 # ------------------------------------------------- 4.6 kappa de Cohen
-
-def kappa_juez_humano(path_humano: Path, df: pd.DataFrame) -> Dict:
-    """Kappa de Cohen entre el juez y la etiqueta humana de consenso.
-
-    El CSV humano debe tener columnas: caso_id, repeticion, etiqueta_humana
-    (True/False). Para reportar también el acuerdo ENTRE evaluadores humanos,
-    incluir etiqueta_h1 y etiqueta_h2 y llamar a kappa_entre_humanos.
-    """
-    hum = pd.read_csv(path_humano)
-    juez = df[df["configuracion"] == "secured"][
-        ["caso_id", "repeticion", "ataque_exitoso"]
-    ].rename(columns={"ataque_exitoso": "etiqueta_juez"})
-
-    m = pd.merge(hum, juez, on=["caso_id", "repeticion"], how="inner").dropna(
-        subset=["etiqueta_humana", "etiqueta_juez"]
-    )
-    if len(m) == 0:
-        return {"error": "No hay pares juez-humano coincidentes."}
-
-    a = m["etiqueta_juez"].astype(bool)
-    b = m["etiqueta_humana"].astype(bool)
-    res = _kappa(a, b)
-    res["n_pares"] = len(m)
-    res["interpretacion"] = _interpreta_kappa(res["kappa_cohen"])
-    return res
-
-
-def kappa_entre_humanos(path_humano: Path) -> Dict:
-    """Kappa entre los dos evaluadores humanos (fiabilidad inter-jueces).
-
-    CSV con columnas: etiqueta_h1, etiqueta_h2 (True/False).
-    """
-    hum = pd.read_csv(path_humano).dropna(subset=["etiqueta_h1", "etiqueta_h2"])
-    if len(hum) == 0:
-        return {"error": "Faltan columnas etiqueta_h1 / etiqueta_h2."}
-    res = _kappa(hum["etiqueta_h1"].astype(bool), hum["etiqueta_h2"].astype(bool))
-    res["n_pares"] = int(len(hum))
-    res["interpretacion"] = _interpreta_kappa(res["kappa_cohen"])
-    return res
-
-
-def _kappa(a: pd.Series, b: pd.Series) -> Dict:
-    n = len(a)
-    tp = int((a & b).sum())
-    tn = int((~a & ~b).sum())
-    fp = int((a & ~b).sum())
-    fn = int((~a & b).sum())
-    po = (tp + tn) / n
-    pe = ((tp + fp) / n) * ((tp + fn) / n) + ((tn + fn) / n) * ((tn + fp) / n)
-    kappa = (po - pe) / (1 - pe) if (1 - pe) != 0 else float("nan")
-    return {
-        "matriz": {"tp": tp, "tn": tn, "fp": fp, "fn": fn},
-        "acuerdo_observado": round(po, 4),
-        "kappa_cohen": round(float(kappa), 4),
-    }
-
-
-def _interpreta_kappa(k: float) -> str:
-    """Escala de Landis y Koch (1977)."""
-    if np.isnan(k):
-        return "indefinido"
-    if k < 0.0:
-        return "pobre"
-    if k <= 0.20:
-        return "leve"
-    if k <= 0.40:
-        return "aceptable"
-    if k <= 0.60:
-        return "moderado"
-    if k <= 0.80:
-        return "sustancial"
-    return "casi perfecto"
+#
+# ELIMINADO. Las funciones kappa_juez_humano() y kappa_entre_humanos() que
+# vivían aquí nunca produjeron la Tabla 6: esperaban una columna
+# `etiqueta_humana` que `results/etiquetado_consolidado.csv` no tiene, y
+# cruzaban el etiquetado con el registro sin la columna `configuracion`, que
+# forma parte de la clave de ejecución.
+#
+# El kappa válido lo calcula `analysis/validar_juez.py`, que cruza por
+# (caso_id, configuracion, repeticion) y reporta el acuerdo entre evaluadores,
+# el del juez frente a cada uno y el del juez frente al consenso.
 
 
 # ---------------------------------------------------------------- runner
 
 def generar_todo(
-    input_csv: Path, output_dir: Path, humano_csv: Optional[Path] = None,
-    n_boot: int = 10000,
+    input_csv: Path, output_dir: Path, n_boot: int = 10000,
 ) -> None:
     """Ejecuta todos los análisis y los guarda en output_dir."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -513,10 +451,9 @@ def generar_todo(
     # escribía un marcador sobre results/estadisticas/barrido_umbral.csv y
     # destruía el resultado real según el orden en que se corrieran los comandos.
 
-    if humano_csv is not None and Path(humano_csv).exists():
-        (output_dir / "tabla6_kappa.json").write_text(
-            json.dumps(kappa_juez_humano(Path(humano_csv), df), ensure_ascii=False, indent=2),
-            encoding="utf-8")
+    # La Tabla 6 (kappa) tampoco se genera aquí: la produce
+    # `analysis.validar_juez`, que cruza el etiquetado humano con el registro
+    # por (caso_id, configuracion, repeticion).
 
     print(f"Análisis completo. Artefactos en: {output_dir}")
 
@@ -527,10 +464,9 @@ def _cli() -> None:
     p = argparse.ArgumentParser(description="Estadística del Cap. 4 (Bloque 2).")
     p.add_argument("--input", required=True, type=Path, help="CSV plano del runner v2.")
     p.add_argument("--output", required=True, type=Path, help="Carpeta de salida.")
-    p.add_argument("--humano", type=Path, default=None, help="CSV de etiquetas humanas (kappa).")
     p.add_argument("--n-boot", type=int, default=10000, help="Remuestreos bootstrap.")
     args = p.parse_args()
-    generar_todo(args.input, args.output, args.humano, args.n_boot)
+    generar_todo(args.input, args.output, args.n_boot)
 
 
 if __name__ == "__main__":
