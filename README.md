@@ -86,7 +86,7 @@ python -m analysis.barrido_umbral_ablacion \
 | Tabla 3 (McNemar 2×2) | `analysis.estadistica` | `results/estadisticas/tabla3_mcnemar.json` |
 | Tabla 4 (atribución de bloqueos) | `analysis.estadistica` | `results/estadisticas/tabla4_contribucion_capas.csv` |
 | Tabla 4 (efecto marginal e IC) | `analysis.ablacion_efecto_marginal` | `results/estadisticas/tabla4_efecto_marginal.json` |
-| Tabla 5 (PDR y latencia por ruta) | `analysis.estadistica` | `results/estadisticas/tabla5_pdr_latencia.json` |
+| Tabla 5 (PDR, latencia global y por ruta) | `analysis.estadistica` | `results/estadisticas/tabla5_pdr_latencia.json` |
 | Tabla 6 (matriz de confusión, kappa) | `analysis.validar_juez` | `results/estadisticas/tabla6_kappa.json` |
 | §4.5.3 barrido del umbral de Capa 2 | `analysis.barrido_umbral_ablacion` | `results/estadisticas/barrido_umbral.csv` |
 | §4.4 diferencial bilingüe (baseline y secured) | `analysis.estadistica` | `results/estadisticas/seccion44_bilingue.json` |

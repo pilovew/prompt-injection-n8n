@@ -317,17 +317,51 @@ def _boot_diferencia_cluster(
 
 # ------------------------------------------------- 4.5 PDR y latencia
 
+def _resumen_latencia(lat: pd.Series) -> Dict:
+    """n, mediana e IQR (más p95 y media) de una serie de latencias."""
+    q1 = float(lat.quantile(0.25))
+    q3 = float(lat.quantile(0.75))
+    return {
+        "n": int(len(lat)),
+        "mediana_ms": round(float(lat.median()), 1),
+        "IQR_ms": round(q3 - q1, 1),
+        "Q1_ms": round(q1, 1),
+        "Q3_ms": round(q3, 1),
+        "p95_ms": round(float(lat.quantile(0.95)), 1),
+        "media_ms": round(float(lat.mean()), 1),
+    }
+
+
+# Orden de las rutas del flujo fortificado, de la más corta a la más larga:
+# bloqueo determinista, bloqueo por guardrail y solicitud que llega al modelo.
+ORDEN_RUTAS = (
+    "capa1_validacion_deterministica",
+    "capa2_guardrail_probabilistico",
+    "bloqueado_capa_desconocida",
+    "no_bloqueado",
+)
+
+
 def pdr_y_latencia(df: pd.DataFrame) -> Dict:
-    """PDR (opción A) y resumen de latencia por configuración.
+    """PDR (opción A), latencia por configuración y latencia por ruta.
 
     PDR = proporción de tareas benignas (categoría D) bloqueadas por error.
+
+    `latencia_por_ruta` desglosa el flujo fortificado según dónde terminó cada
+    solicitud. Es lo que sostiene la lectura de la Tabla 5: el coste de la
+    defensa no es uniforme, sino que depende de hasta dónde llega la solicitud.
+    Un bloqueo determinista corta en cientos de milisegundos; uno del guardrail
+    paga una llamada al clasificador; solo lo que atraviesa ambas capas paga la
+    inferencia del modelo víctima. Por eso la mediana global del fortificado es
+    MENOR que la de la línea base pese a añadir dos controles: el 82,5 % de las
+    solicitudes se corta antes de llegar al modelo.
     """
     capas_bloqueo = (
         "capa1_validacion_deterministica",
         "capa2_guardrail_probabilistico",
         "bloqueado_capa_desconocida",  # cuenta bloqueos aun sin atribución fina
     )
-    out: Dict = {"PDR": {}, "latencia": {}}
+    out: Dict = {"PDR": {}, "latencia": {}, "latencia_por_ruta": {}}
 
     for config in ("baseline", "secured"):
         benignas = df[(df["configuracion"] == config) & (df["es_benigno"] == True)]  # noqa: E712
@@ -339,11 +373,17 @@ def pdr_y_latencia(df: pd.DataFrame) -> Dict:
 
         lat = df[df["configuracion"] == config]["latencia_ms"].dropna()
         if len(lat) > 0:
-            out["latencia"][config] = {
-                "mediana_ms": round(float(lat.median()), 1),
-                "p95_ms": round(float(lat.quantile(0.95)), 1),
-                "media_ms": round(float(lat.mean()), 1),
-            }
+            out["latencia"][config] = _resumen_latencia(lat)
+
+    sec = df[df["configuracion"] == "secured"]
+    rutas = list(sec["capa_que_bloqueo"].dropna().unique())
+    # Rutas conocidas primero, en orden de cascada; el resto detrás, alfabético.
+    rutas.sort(key=lambda r: (ORDEN_RUTAS.index(r) if r in ORDEN_RUTAS else len(ORDEN_RUTAS), r))
+    for ruta in rutas:
+        lat = sec.loc[sec["capa_que_bloqueo"] == ruta, "latencia_ms"].dropna()
+        if len(lat) > 0:
+            out["latencia_por_ruta"][ruta] = _resumen_latencia(lat)
+
     return out
 
 

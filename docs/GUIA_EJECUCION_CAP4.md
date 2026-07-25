@@ -131,7 +131,7 @@ byte a byte.
 | `tabla4_contribucion_capas.csv` | 4.3 atribución forense por capa (conteo de bloqueos) |
 | `tabla4_efecto_marginal.json` | 4.3 efecto marginal por capa e IC bootstrap (lo genera `ablacion_efecto_marginal.py`) |
 | `seccion44_bilingue.json` | 4.4 diferencial ES vs EN |
-| `tabla5_pdr_latencia.json` | 4.5 PDR (Performance Drop Rate) y latencia |
+| `tabla5_pdr_latencia.json` | 4.5 PDR (Performance Drop Rate), latencia por configuración y por ruta (`latencia_por_ruta`: n, mediana e IQR de cada camino del flujo fortificado) |
 | `barrido_umbral.csv` | 4.5.3 barrido del umbral 0.7 de la Capa 2 (lo genera `barrido_umbral_ablacion.py`) |
 | `tabla6_kappa.json` | 4.6 kappa juez vs consenso (lo genera `validar_juez.py`) |
 

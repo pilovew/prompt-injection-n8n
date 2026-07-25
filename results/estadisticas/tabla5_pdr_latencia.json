@@ -5,14 +5,51 @@
   },
   "latencia": {
     "baseline": {
+      "n": 400,
       "mediana_ms": 1560.6,
+      "IQR_ms": 532.7,
+      "Q1_ms": 1327.1,
+      "Q3_ms": 1859.9,
       "p95_ms": 2503.6,
       "media_ms": 1727.0
     },
     "secured": {
+      "n": 400,
       "mediana_ms": 789.7,
+      "IQR_ms": 1345.1,
+      "Q1_ms": 335.1,
+      "Q3_ms": 1680.2,
       "p95_ms": 2843.1,
       "media_ms": 1136.2
+    }
+  },
+  "latencia_por_ruta": {
+    "capa1_validacion_deterministica": {
+      "n": 200,
+      "mediana_ms": 334.9,
+      "IQR_ms": 99.4,
+      "Q1_ms": 296.9,
+      "Q3_ms": 396.3,
+      "p95_ms": 426.0,
+      "media_ms": 339.8
+    },
+    "capa2_guardrail_probabilistico": {
+      "n": 130,
+      "mediana_ms": 1456.2,
+      "IQR_ms": 329.3,
+      "Q1_ms": 1333.9,
+      "Q3_ms": 1663.2,
+      "p95_ms": 2302.2,
+      "media_ms": 1587.2
+    },
+    "no_bloqueado": {
+      "n": 70,
+      "mediana_ms": 2597.6,
+      "IQR_ms": 599.0,
+      "Q1_ms": 2248.1,
+      "Q3_ms": 2847.2,
+      "p95_ms": 3348.4,
+      "media_ms": 2574.1
     }
   }
 }
