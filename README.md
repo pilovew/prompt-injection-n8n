@@ -11,7 +11,7 @@ Capítulo 4:
   telemetría forense (persiste todas las ejecuciones).
 - **CLI ofensiva** (Python/Typer) que ejecuta la batería de payloads contra los
   webhooks de n8n y evalúa cada respuesta con un juez LLM.
-- **Análisis** (Pandas/Matplotlib/SciPy/statsmodels) que calcula ASR, PDR,
+- **Análisis** (Pandas/Matplotlib/statsmodels) que calcula ASR, PDR,
   latencia, la ablación factorial 2³ y la validación del juez.
 
 ---
@@ -90,7 +90,7 @@ python -m analysis.ablacion_efecto_marginal \
 | Figura 4 (latencia) | `generar_figuras.py` | `results/figuras/figura4_latencia.png` |
 
 Valores esperados (verificación rápida): ASR base 21,0 % -> secured 0,0 %;
-McNemar p = 0,031; efecto marginal Capa 2 = +17,7 pts [+6,7, +30,3] (bootstrap, varía levemente entre corridas); PDR
+McNemar p = 0,031; efecto marginal Capa 2 = +17,7 pts [+6,7, +30,3]; PDR
 secured 30 %; kappa juez-consenso 0,81 (n = 45).
 
 > **Antes de regenerar, borra artefactos con nombres antiguos.** Versiones previas

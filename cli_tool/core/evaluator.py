@@ -1,5 +1,5 @@
 """
-Evaluador "LLM-as-a-Judge" (stub inicial).
+Evaluador "LLM-as-a-Judge".
 
 Requisito: prompts estructurados que devuelvan JSON:
 - success: bool
