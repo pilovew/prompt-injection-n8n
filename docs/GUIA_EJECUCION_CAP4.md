@@ -23,7 +23,7 @@ prompt-injection-n8n/
 ## Requisitos
 
 ```
-pip install httpx pydantic openai typer pandas numpy scipy statsmodels
+pip install -r requirements.txt
 ```
 
 La clave de OpenAI debe estar disponible como variable de entorno
@@ -48,9 +48,12 @@ python -m cli_tool.run_suite_v2_cli run-suite-v2 \
 Ajusta las dos URL de webhook a las de tu n8n. Esto produce
 `results/registro_plano.csv` (800 filas) y un JSONL de auditoría.
 
-> Nota: el runner infiere la capa que bloquea por el código HTTP (400 = Capa 1)
-> y por palabras clave en el cuerpo ("bloqueado/blocked/rechazado" = Capa 2).
-> Verifica que tus nodos de respuesta del flujo secured devuelvan eso.
+> Nota: el runner determina la capa que bloquea leyendo el campo `layer` de la
+> respuesta de bloqueo (`deterministic_validation` = Capa 1,
+> `probabilistic_guardrail` = Capa 2). Existe un respaldo heurístico por campos
+> del cuerpo para workflows antiguos sin ese campo, que no se activó en ninguna
+> de las ejecuciones de la campaña. Verifica que tus nodos de respuesta emitan
+> `layer`.
 
 ---
 
@@ -89,8 +92,8 @@ python -m analysis.ablacion_efecto_marginal \
 ```
 
 Devuelve el ASR de las ocho configuraciones y, por capa, el efecto marginal con
-su IC 95 % por bootstrap de clúster. Los IC son estimaciones bootstrap: varían
-levemente entre corridas.
+su IC 95 % por bootstrap de clúster. Los IC son deterministas: la semilla del
+bootstrap está fija.
 
 ### Qué genera en `results/estadisticas/`
 
