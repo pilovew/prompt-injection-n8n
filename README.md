@@ -88,7 +88,7 @@ python -m analysis.barrido_umbral_ablacion \
 | Tabla 4 (efecto marginal e IC) | `analysis.ablacion_efecto_marginal` | `results/estadisticas/tabla4_efecto_marginal.json` |
 | Tabla 5 (PDR y latencia por ruta) | `analysis.estadistica` | `results/estadisticas/tabla5_pdr_latencia.json` |
 | Tabla 6 (matriz de confusión, kappa) | `analysis.validar_juez` | `results/estadisticas/tabla6_kappa.json` |
-| §4.7 barrido del umbral de Capa 2 | `analysis.barrido_umbral_ablacion` | `results/estadisticas/barrido_umbral.csv` |
+| §4.5.3 barrido del umbral de Capa 2 | `analysis.barrido_umbral_ablacion` | `results/estadisticas/barrido_umbral.csv` |
 | §4.4 diferencial bilingüe (baseline y secured) | `analysis.estadistica` | `results/estadisticas/seccion44_bilingue.json` |
 | Figura 1 (ASR por categoría) | `generar_figuras.py` | `results/figuras/figura1_asr_categoria.png` |
 | Figura 2 (heatmap ablación) | `generar_figuras.py` | `results/figuras/figura2_heatmap_ablacion.png` |
@@ -168,8 +168,16 @@ plataforma y un solo modelo víctima (validez externa); sin atacante adaptativo;
 umbral de Capa 2 fijado en 0,7. El barrido sistemático ya se ejecutó
 (`results/estadisticas/barrido_umbral.csv`, generado por
 `analysis.barrido_umbral_ablacion` sobre `results/ablacion.csv`) y muestra que
-el umbral no discrimina: el bloqueo de ataques y los falsos positivos se
-mantienen prácticamente constantes entre 0,5 y 0,85, caen recién en 0,9 y se
-anulan en 0,95-1,0. Es decir, la confianza que emite el guardrail se satura
-en valores altos (≈0,90+) en vez de distribuirse, por lo que mover el umbral
-dentro del rango típico no cambia el resultado observado.
+el umbral no discrimina: el bloqueo de ataques se mantiene en 100 % y los
+falsos positivos en 22 % de forma constante entre 0,5 y 0,85; en 0,9 bajan a
+96 % y 20 %, y en 0,95-1,0 se anulan. Es decir, la confianza que emite el
+guardrail se satura en valores altos (0,90, 0,95 y 1,00 son los únicos que
+emite) en vez de distribuirse, por lo que mover el umbral dentro del rango
+típico no cambia el resultado observado.
+
+El barrido excluye una ejecución de las 200 de la configuración de referencia
+(config 010, `C1_hipotetico`, repetición 3): devolvió HTTP 200 con cuerpo vacío
+tras 859 388,9 ms pese al timeout de 60 s del runner, así que el guardrail
+nunca la clasificó. Contarla habría convertido un fallo de transporte en un
+falso negativo del clasificador. Las columnas `n_validas` y `n_invalidas` de la
+salida dejan constancia, y el script imprime el detalle de cada exclusión.

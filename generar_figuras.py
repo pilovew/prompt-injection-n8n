@@ -1,9 +1,10 @@
 """
 Genera las cuatro figuras del Capítulo 4 a partir de los CSV de resultados.
 
-El módulo analysis/visualizer.py trae funciones genéricas, pero esperan nombres de
-columna distintos a los de tus CSV. Este driver lee tus datos reales y produce las
-figuras directamente, guardándolas como PNG.
+Lee directamente los CSV canónicos de `results/` y guarda cada figura como PNG,
+con los mismos nombres de columna que emiten los runners. Reutiliza
+`bootstrap_ic_cluster` de `analysis/estadistica.py` para que las barras de error
+usen el mismo método e idéntica semilla que las tablas.
 
 Uso:
     python generar_figuras.py

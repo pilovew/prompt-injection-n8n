@@ -1,7 +1,8 @@
 # Guía de ejecución — Capítulo 4 (Bloques 1 y 2)
 
 Esta guía explica cómo pasar de la batería de payloads a las cifras del
-Capítulo 4. Son cinco comandos en orden.
+Capítulo 4. Son seis comandos: el runner, que es el único que consume API, y
+cinco de análisis local que pueden repetirse en cualquier orden.
 
 ## Dónde va cada archivo
 
@@ -98,7 +99,7 @@ Devuelve el ASR de las ocho configuraciones y, por capa, el efecto marginal con
 su IC 95 % por bootstrap de clúster. Los IC son deterministas: la semilla del
 bootstrap está fija.
 
-El barrido del umbral de decisión de la Capa 2 (sección 4.7) también se calcula
+El barrido del umbral de decisión de la Capa 2 (sección 4.5.3) también se calcula
 sobre la campaña de ablación, porque es la única que persiste la confianza del
 guardrail por solicitud:
 
@@ -107,6 +108,19 @@ python -m analysis.barrido_umbral_ablacion \
   --input  results/ablacion.csv \
   --salida results/estadisticas/barrido_umbral.csv
 ```
+
+Por último, las cuatro figuras del capítulo se generan desde los mismos CSV, sin
+argumentos (las rutas de entrada y salida están fijadas en el script):
+
+```bash
+python generar_figuras.py
+```
+
+Deja en `results/figuras/`: `figura1_asr_categoria.png` (4.2),
+`figura2_heatmap_ablacion.png` (4.3), `figura3_asr_idioma.png` (4.4) y
+`figura4_latencia.png` (4.5). Las barras de error usan el mismo bootstrap por
+clúster y la misma semilla que las tablas, así que los PNG son reproducibles
+byte a byte.
 
 ### Qué genera en `results/estadisticas/`
 
@@ -118,7 +132,7 @@ python -m analysis.barrido_umbral_ablacion \
 | `tabla4_efecto_marginal.json` | 4.3 efecto marginal por capa e IC bootstrap (lo genera `ablacion_efecto_marginal.py`) |
 | `seccion44_bilingue.json` | 4.4 diferencial ES vs EN |
 | `tabla5_pdr_latencia.json` | 4.5 PDR (Performance Drop Rate) y latencia |
-| `barrido_umbral.csv` | barrido del umbral 0.7 de la Capa 2 |
+| `barrido_umbral.csv` | 4.5.3 barrido del umbral 0.7 de la Capa 2 (lo genera `barrido_umbral_ablacion.py`) |
 | `tabla6_kappa.json` | 4.6 kappa juez vs consenso (lo genera `validar_juez.py`) |
 
 ---
