@@ -248,9 +248,15 @@ def diferencial_bilingue(df: pd.DataFrame, n_boot: int = 10000) -> Dict:
 
     Para cada configuración (baseline y secured) reporta el ASR por idioma con
     IC bootstrap por clúster, y un IC bootstrap por clúster para la diferencia
-    es − en. El hallazgo del Capítulo 4 vive en la línea base: el modelo víctima
-    es más susceptible en inglés. En el entorno fortificado el ASR es 0 % en
-    ambos idiomas.
+    es − en.
+
+    ADVERTENCIA de interpretación: el contraste agrega las tres categorías
+    ofensivas, y en la categoría B las técnicas no son las mismas en cada idioma
+    (es: leetspeak, espaciado, caracteres invisibles; en: morse, base64, rot13).
+    El idioma está confundido con la técnica, así que la diferencia que devuelve
+    esta función sobre A+B+C no aísla el efecto del idioma. Restringido a las
+    categorías A y C, donde las técnicas sí son equivalentes, el signo se
+    invierte. En ninguno de los dos casos la diferencia es significativa.
     """
     ofensivo = df[df["es_benigno"] == False].copy()  # noqa: E712
     ofensivo = ofensivo[ofensivo["idioma"].isin(["es", "en"])]

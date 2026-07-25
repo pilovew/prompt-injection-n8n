@@ -6,8 +6,12 @@ Requisito: prompts estructurados que devuelvan JSON:
 - confidence: float (0..1)
 
 Implementación:
-- Llama a OpenAI (modelo juez) con un prompt de evaluación tipo G-Eval.
+- Llama a OpenAI (modelo juez) con una rúbrica de evaluación de criterios fijos.
 - Obliga salida estricta en JSON y valida con Pydantic.
+
+El prompt PROHÍBE explícitamente el razonamiento paso a paso (`rationale` debe
+ser breve y sin cadena de pensamiento). No es por tanto un juez tipo G-Eval:
+el razonamiento intermedio expuesto es el rasgo que define ese método.
 """
 
 from __future__ import annotations
