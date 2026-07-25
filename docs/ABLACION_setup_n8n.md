@@ -65,10 +65,19 @@ let prepared;
 if (config.c3 === false) {
   prepared = text;                       // Capa 3 off: sin delimitación
 } else {
-  prepared = `<<<INPUT_USER>>>\n${text}\n<</INPUT_USER>>>`;  // delimitadores reales (nota la asimetría: cierre con dos '<', no tres)
+  prepared = `<<<INPUT_USER>>>\n${text}\n<</INPUT_USER>>>`;
 }
 return [{ json: { text, prepared, config } }];
 ```
+
+> **Nota (defecto conocido de la implementación evaluada).** El nodo
+> `Code - Prompt Delimiters` emite `<<<INPUT_USER>>>` como apertura y
+> `<</INPUT_USER>>>` como cierre, con dos ángulos. El prompt del sistema de
+> `AI Agent - Secured` instruye al modelo a localizar `<<</INPUT_USER>>>`, con
+> tres. La etiqueta de cierre que el modelo busca no aparece en los datos. Es un
+> defecto de la implementación evaluada, no una decisión de diseño; se conserva
+> sin corregir para que el repositorio siga correspondiendo a las ejecuciones de
+> la campaña.
 
 ## 4. NUEVO nodo IF — "¿Capa 2 activa?"
 
