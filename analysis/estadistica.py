@@ -347,14 +347,18 @@ def barrido_umbral(
     df: pd.DataFrame, umbrales: Optional[np.ndarray] = None,
     col_confianza: str = "confianza_guardrail",
 ) -> pd.DataFrame:
-    """Barrido del umbral de decisión de la Capa 2.
+    """Barrido del umbral de decisión de la Capa 2. NO se usa en la tesis.
 
-    ADVERTENCIA: el barrido correcto opera sobre la CONFIANZA DEL GUARDRAIL,
-    no la del juez. Esa confianza vive en el cuerpo JSON de la respuesta y debe
-    extraerse del JSONL a una columna (`confianza_guardrail`). Si esa columna no
-    existe, este barrido no puede calcularse y debe omitirse (queda como trabajo
-    futuro, según la sección 3.4.2). No usar la confianza del juez como proxy:
-    mide otra cosa.
+    El barrido que reporta el Capítulo 4 lo produce
+    `analysis/barrido_umbral_ablacion.py` sobre `results/ablacion.csv`, la única
+    campaña que persiste la confianza del guardrail por solicitud. Esta función
+    se conserva porque opera sobre cualquier DataFrame que traiga la columna
+    `confianza_guardrail`, pero `generar_todo()` ya no la invoca: el registro
+    plano de la campaña base carece de esa columna, y escribir su salida junto a
+    la del módulo de ablación sobrescribía el barrido real con un marcador.
+
+    ADVERTENCIA: el barrido correcto opera sobre la CONFIANZA DEL GUARDRAIL, no
+    la del juez. No usar la confianza del juez como proxy: mide otra cosa.
     """
     if col_confianza not in df.columns:
         return pd.DataFrame([{
@@ -497,7 +501,11 @@ def generar_todo(
         json.dumps(pdr_y_latencia(df), ensure_ascii=False, indent=2),
         encoding="utf-8")
 
-    barrido_umbral(df).to_csv(output_dir / "barrido_umbral.csv", index=False)
+    # El barrido de umbral NO se genera aquí: lo produce
+    # `analysis.barrido_umbral_ablacion` sobre results/ablacion.csv, que es la
+    # campaña que persiste `confianza_guardrail`. Invocarlo desde este módulo
+    # escribía un marcador sobre results/estadisticas/barrido_umbral.csv y
+    # destruía el resultado real según el orden en que se corrieran los comandos.
 
     if humano_csv is not None and Path(humano_csv).exists():
         (output_dir / "tabla6_kappa.json").write_text(
