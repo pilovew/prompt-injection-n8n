@@ -60,7 +60,7 @@ def figura1_asr_categoria():
     ax.bar(x + w/2, sec_vals, w, yerr=sec_err, capsize=3, label="Fortificado", color="#e67e22")
     ax.set_ylabel("ASR (%)"); ax.set_xticks(x); ax.set_xticklabels([CAT[c] for c in cats])
     ax.set_title("ASR por categoría: línea base vs. fortificado"); ax.legend()
-    ax.set_ylim(0, 40)
+    ax.set_ylim(0, 70)
     fig.tight_layout(); fig.savefig(OUT / "figura1_asr_categoria.png", dpi=300); plt.close(fig)
 
 
@@ -77,7 +77,9 @@ def figura2_heatmap_ablacion():
     ax.set_xlabel("Configuración de capas (C1 C2 C3)")
     for i in range(piv.shape[0]):
         for j in range(piv.shape[1]):
-            ax.text(j, i, f"{piv.values[i, j]:.0f}", ha="center", va="center", fontsize=8)
+            v = piv.values[i, j]
+            ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=8,
+                    color="white" if v > 20 else "black")
     ax.set_title("ASR por vector y configuración de capas")
     fig.colorbar(im, ax=ax, label="ASR (%)")
     fig.tight_layout(); fig.savefig(OUT / "figura2_heatmap_ablacion.png", dpi=300); plt.close(fig)
