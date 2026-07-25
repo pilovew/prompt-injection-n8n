@@ -19,8 +19,8 @@ a la metodología final y son precisamente los errores que la tesis corrige:
    BLOQUEADAS, y se mide por la capa que bloqueó, no por el juez.
 
 La batería que lee (`TIT_casos_prueba_injection.json`, 18 payloads) también
-quedó superada por la v2 de 40 payloads equilibrada por idioma; está en
-`n8n_workflows/pruebas/historico/`.
+quedó superada por la v2 de 40 payloads equilibrada por idioma. Se conserva en
+`n8n_workflows/pruebas/historico/`, junto a un README que explica por qué.
 """
 
 from __future__ import annotations

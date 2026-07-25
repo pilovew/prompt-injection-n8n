@@ -16,8 +16,8 @@ prompt-injection-n8n/
 ├── analysis/
 │   └── estadistica.py                 <-- módulo de estadística (Bloque 2)
 └── n8n_workflows/pruebas/
-    ├── TIT_casos_prueba_injection.json     <-- batería original
-    └── TIT_casos_prueba_injection_v2.json  <-- batería equilibrada (40 payloads)
+    ├── TIT_casos_prueba_injection_v2.json  <-- batería equilibrada (40 payloads)
+    └── historico/                          <-- artefactos superados, no usar
 ```
 
 ## Requisitos

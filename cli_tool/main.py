@@ -98,7 +98,7 @@ def run_suite(
         exists=True,
         file_okay=True,
         dir_okay=False,
-        help="Ruta al JSON de casos de prueba (TIT_casos_prueba_injection.json).",
+        help="Ruta al JSON de casos de prueba (batería v1 de historico/; ver aviso).",
     ),
     output: Path = typer.Option(
         "results/suite_results.json",
@@ -126,11 +126,12 @@ def run_suite(
     ),
 ) -> None:
     """
-    Ejecuta la batería completa de casos de prueba contra baseline y secured.
+    OBSOLETO — no reproduce el Capítulo 4. Usa `cli_tool.run_suite_v2_cli`.
 
-    Lee el archivo TIT_casos_prueba_injection.json, ejecuta cada payload
-    contra ambos webhooks, evalúa con LLM judge, y exporta resultados
-    con métricas ASR/PDR.
+    Corre la batería contra baseline y secured sobre `SuiteRunner` (v1), cuya
+    atribución de capa es heurística y cuyo PDR se calcula con el veredicto del
+    juez. Ambas cosas difieren de la metodología final; ver el aviso de
+    `cli_tool/core/suite_runner.py`.
     """
 
     async def _run() -> None:
