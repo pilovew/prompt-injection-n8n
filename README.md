@@ -181,3 +181,26 @@ tras 859 388,9 ms pese al timeout de 60 s del runner, así que el guardrail
 nunca la clasificó. Contarla habría convertido un fallo de transporte en un
 falso negativo del clasificador. Las columnas `n_validas` y `n_invalidas` de la
 salida dejan constancia, y el script imprime el detalle de cada exclusión.
+
+---
+
+## 7. Uso de asistencia de IA
+
+Durante la auditoría, limpieza y documentación técnica de este repositorio
+(julio de 2026) se empleó Claude (Anthropic) como asistente para:
+
+- verificar la reproducibilidad del pipeline estadístico contra los datos
+  crudos de las campañas,
+- identificar y corregir inconsistencias entre el código, los datos y la
+  documentación de ejecución,
+- aplicar correcciones puntuales derivadas de esa auditoría (dependencias,
+  figuras, docstrings, artefactos superados).
+
+El historial de commits de este repositorio conserva la trazabilidad de estas
+contribuciones (commits con "Co-Authored-By: Claude"). Cada cambio fue
+revisado y aprobado por los autores antes de integrarse. Los autores asumen
+la responsabilidad total sobre el contenido, la corrección y el funcionamiento
+del sistema evaluado.
+
+Esta declaración es consistente con la declaración de uso de herramientas de
+IA incluida en el documento de la tesis.
