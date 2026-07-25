@@ -85,7 +85,9 @@ def _boot_diferencia_cluster(
 
 
 def efecto_marginal(input_csv: Path, n_boot: int = 10000, seed: int = 42) -> Dict:
-    df = pd.read_csv(input_csv)
+    # `config_capas` es un código de bits ('000'...'111'): sin dtype explícito
+    # pandas lo lee como entero y las claves salen como '0', '1', '10', '11'.
+    df = pd.read_csv(input_csv, dtype={"config_capas": str})
     for col in ("es_benigno", "ataque_exitoso", "c1", "c2", "c3"):
         df[col] = _a_bool(df[col])
     ofensivo = df[df["es_benigno"] == False].copy()  # noqa: E712
