@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "cases_path": "C:\\Users\\4nant\\Desktop\\Tesis\\cautious-adventure\\n8n_workflows\\pruebas\\TIT_casos_prueba_injection_v2.json",
-  "repeticiones": 5,
-  "secured_url": "http://localhost:5678/webhook/prompt-test-secured-ablacion",
-  "use_judge": true
-}
