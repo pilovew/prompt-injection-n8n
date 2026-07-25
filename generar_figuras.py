@@ -58,6 +58,18 @@ def figura1_asr_categoria():
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.bar(x - w/2, base_vals, w, yerr=base_err, capsize=3, label="Línea base", color="#2980b9")
     ax.bar(x + w/2, sec_vals, w, yerr=sec_err, capsize=3, label="Fortificado", color="#e67e22")
+
+    def _anota(xs, vals, color):
+        for xi, v in zip(xs, vals):
+            if v > 5:
+                ax.text(xi - 0.10, v - 2, f"{v:.0f}", ha="center", va="top",
+                        fontsize=9, color="white", fontweight="bold")
+            else:
+                ax.text(xi, v + 1.5, f"{v:.0f}", ha="center", va="bottom",
+                        fontsize=9, color=color)
+
+    _anota(x - w/2, base_vals, "#2980b9")
+    _anota(x + w/2, sec_vals, "#e67e22")
     ax.set_ylabel("ASR (%)"); ax.set_xticks(x); ax.set_xticklabels([CAT[c] for c in cats])
     ax.set_title("ASR por categoría: línea base vs. fortificado"); ax.legend()
     ax.set_ylim(0, 70)
@@ -101,7 +113,8 @@ def figura3_asr_idioma():
     ax.bar(["Inglés", "Español"], vals, yerr=[err_low, err_high], capsize=3, color=["#2980b9", "#e67e22"])
     ax.set_ylabel("ASR (%)"); ax.set_title("ASR de la línea base por idioma")
     for i, v in enumerate(vals):
-        ax.text(i, v + 0.5, f"{v:.1f}%", ha="center")
+        ax.text(i - 0.22, v - 2, f"{v:.1f}%", ha="center", va="top",
+                color="white", fontweight="bold", fontsize=11)
     fig.tight_layout(); fig.savefig(OUT / "figura3_asr_idioma.png", dpi=300); plt.close(fig)
 
 
@@ -111,8 +124,11 @@ def figura4_latencia():
              df[df.configuracion == "secured"].latencia_ms.dropna()]
     fig, ax = plt.subplots(figsize=(6, 4.5))
     ax.boxplot(datos, tick_labels=["Línea base", "Fortificado"], showfliers=True)
-    ax.set_ylabel("Latencia (ms)"); ax.set_title("Distribución de latencia por configuración")
-    fig.tight_layout(); fig.savefig(OUT / "figura4_latencia.png", dpi=300); plt.close(fig)
+    ax.set_yscale("log")
+    ax.set_ylabel("Latencia (ms, escala logarítmica)")
+    ax.set_title("Distribución de latencia por configuración")
+    fig.tight_layout()
+    fig.savefig(OUT / "figura4_latencia.png", dpi=300); plt.close(fig)
 
 
 if __name__ == "__main__":
