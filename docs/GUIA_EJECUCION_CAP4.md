@@ -13,7 +13,6 @@ prompt-injection-n8n/
 │   │   └── suite_runner_v2.py         <-- runner v2 (Bloque 1)
 │   └── run_suite_v2_cli.py            <-- comando CLI del runner v2
 ├── analysis/
-│   ├── metrics_processor.py           (tu original, intacto)
 │   └── estadistica.py                 <-- módulo de estadística (Bloque 2)
 └── n8n_workflows/pruebas/
     ├── TIT_casos_prueba_injection.json     (tu original, intacto)

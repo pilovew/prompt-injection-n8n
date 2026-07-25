@@ -185,15 +185,18 @@ Cuando los tres casos respondan coherente, corre la campaña:
 ```bash
 python -m cli_tool.core.ablation_runner run \
   --cases n8n_workflows/pruebas/TIT_casos_prueba_injection_v2.json \
-  --secured-url http://localhost:5678/webhook/prompt-test-secured \
-  --repeticiones 10 \
+  --secured-url http://localhost:5678/webhook/prompt-test-secured-ablacion \
+  --repeticiones 5 \
   --output-csv results/ablacion.csv \
-  --output-jsonl results/ablacion_crudo.jsonl
+  --output-jsonl results/ablacion_crudo.jsonl --force
 
 python -m cli_tool.core.ablation_runner analizar --input results/ablacion.csv
 ```
 
-Eso te da el ASR por configuración y la reducción marginal de cada capa (Tabla 3
-y el texto de 4.3). Volumen: 8 configs × 40 payloads × 10 reps = 3 200 filas.
-Si vas corto de tiempo, baja `--repeticiones` a 5 (1 600 filas) sin perder el
-diseño factorial.
+> Nota: la URL apunta a `prompt-test-secured-ablacion` (workflow
+> `TIT_secured_ablacion`), no a `prompt-test-secured`. Ese segundo flujo
+> (`TIT_secured_defensas`) ignora el campo `config` y corre siempre con las
+> tres capas activas, así que las ocho configuraciones darían el mismo ASR.
+
+Eso te da el ASR por configuración y la reducción marginal de cada capa (Tabla 4
+y el texto de 4.3). Volumen: 8 configs × 40 payloads × 5 reps = 1 600 filas.
